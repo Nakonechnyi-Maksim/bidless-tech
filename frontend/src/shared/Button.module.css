@@ -1,0 +1,40 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.root:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background-color: #3dff9a;
+  color: #000;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: #44b97d;
+}
+
+.primary:active:not(:disabled) {
+  transform: scale(0.95);
+  background-color: #387254;
+}
+
+.secondary {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: #d1d5db;
+}

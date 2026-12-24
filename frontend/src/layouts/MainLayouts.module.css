@@ -1,0 +1,9 @@
+.mainMainLayoutsContainer {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  gap: 5px;
+  box-sizing: border-box;
+  align-items: center;
+}

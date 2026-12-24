@@ -1,0 +1,46 @@
+* {
+  --border-color: #456055;
+  --background-color: #0b1210;
+  --text-color: #4ccd9a;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  min-height: 100vh;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #3dff9a;
+  border-radius: 2px;
+  transition: background-color 0.2s;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #44b97d;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: #387254;
+}
+
+/* Для горизонтального скролла — тот же стиль */
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

@@ -1,0 +1,149 @@
+.mainMainTopicContainer {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  gap: 12px;
+}
+
+.wrapperHeader {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  align-items: center;
+}
+
+.wrapperHeader > h1 {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.wrapperHeader > div:has(input) {
+  flex: 1; /* Search растягивается */
+}
+
+.wrapperContent {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 500px;
+  overflow: auto;
+}
+
+.topicsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.topicCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  background-color: #06110e;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
+  min-height: 120px;
+  box-sizing: border-box;
+}
+
+.topicCard:hover {
+  border-color: #3dff9a;
+  background-color: rgba(61, 255, 154, 0.06);
+}
+
+.topicCard:active {
+  transform: scale(0.98);
+}
+
+.topicTheme {
+  font-weight: 600;
+  font-size: 1.05rem;
+  word-break: break-word;
+}
+
+.topicPreview {
+  font-size: 0.85rem;
+  color: #7fa89a;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.topicMeta {
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: #7fa89a;
+}
+
+.info {
+  color: #7fa89a;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.error {
+  color: #ff6b6b;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.tagFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+  color: #7fa89a;
+}
+
+.tag:hover {
+  border-color: #3dff9a;
+  color: #3dff9a;
+}
+
+.tagActive {
+  background-color: #3dff9a;
+  border-color: #3dff9a;
+  color: #000;
+}
+
+.tagActive:hover {
+  background-color: #44b97d;
+  border-color: #44b97d;
+  color: #000;
+}
+
+.topicTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.topicTag {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  color: #7fa89a;
+  flex-shrink: 0;
+  white-space: nowrap;
+}

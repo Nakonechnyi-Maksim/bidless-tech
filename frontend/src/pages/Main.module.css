@@ -1,0 +1,9 @@
+.mainMainContainer {
+  height: 60vh;
+  display: grid;
+  grid-template-columns: 6fr 3fr;
+  gap: 6px;
+  width: 100%;
+  /* align-items: start;  ← убрать или заменить на stretch */
+  align-items: stretch;
+}

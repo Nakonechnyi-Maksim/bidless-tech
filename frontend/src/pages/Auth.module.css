@@ -1,0 +1,70 @@
+.root {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  color: #d9f5e8;
+  padding: 24px;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.back {
+  align-self: flex-start;
+  color: #7fa89a;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+.back:hover {
+  color: #5df5b5;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input {
+  padding: 8px 12px;
+  border: 1px solid #16302a;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #5df5b5;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+}
+
+.switch {
+  color: #7fa89a;
+  font-size: 0.9rem;
+}
+
+.link {
+  color: #5df5b5;
+  cursor: pointer;
+  text-decoration: underline;
+  user-select: none;
+}

@@ -1,0 +1,196 @@
+import { create } from "zustand";
+import { topicsApi } from "../api/topic.api";
+import type {
+  ApiError,
+  Message,
+  Topic,
+  CreateTopicPayload,
+  CreateMessagePayload,
+} from "../interfaces/index";
+
+interface TopicStore {
+  items: Topic[];
+  loading: boolean;
+  error: string | null;
+
+  messagesByTopic: Record<number, Message[]>;
+  messagesLoading: boolean;
+  messagesError: string | null;
+
+  fetchAll: () => Promise<void>;
+  fetchById: (id: number) => Promise<Topic | null>;
+  create: (payload: CreateTopicPayload) => Promise<Topic | null>;
+  update: (
+    id: number,
+    payload: Partial<CreateTopicPayload>,
+  ) => Promise<Topic | null>;
+  remove: (id: number) => Promise<boolean>;
+
+  fetchMessages: (topicId: number) => Promise<void>;
+  createMessage: (
+    topicId: number,
+    payload: CreateMessagePayload,
+  ) => Promise<Message | null>;
+
+  clearError: () => void;
+  reset: () => void;
+}
+
+export const useTopicStore = create<TopicStore>((set, get) => ({
+  items: [],
+  loading: false,
+  error: null,
+
+  messagesByTopic: {},
+  messagesLoading: false,
+  messagesError: null,
+
+  async fetchAll() {
+    set({ loading: true, error: null });
+    try {
+      const items = await topicsApi.list();
+      set({ items, loading: false });
+    } catch (e) {
+      set({ error: (e as ApiError).message, loading: false });
+    }
+  },
+
+  async fetchById(id) {
+    set({ loading: true, error: null });
+    try {
+      const topic = await topicsApi.getById(id);
+      set({ loading: false });
+      return topic;
+    } catch (e) {
+      set({ error: (e as ApiError).message, loading: false });
+      return null;
+    }
+  },
+
+  async create(payload) {
+    set({ error: null });
+    try {
+      const topic = await topicsApi.create(payload);
+      set({ items: [...get().items, topic] });
+      return topic;
+    } catch (e) {
+      set({ error: (e as ApiError).message });
+      return null;
+    }
+  },
+
+  async update(id, payload) {
+    set({ error: null });
+    try {
+      const updated = await topicsApi.update(id, payload);
+      set({ items: get().items.map((t) => (t.id === id ? updated : t)) });
+      return updated;
+    } catch (e) {
+      set({ error: (e as ApiError).message });
+      return null;
+    }
+  },
+
+  async remove(id) {
+    set({ error: null });
+    try {
+      await topicsApi.remove(id);
+      set({ items: get().items.filter((t) => t.id !== id) });
+      return true;
+    } catch (e) {
+      set({ error: (e as ApiError).message });
+      return false;
+    }
+  },
+
+  async fetchMessages(topicId) {
+    set({ messagesLoading: true, messagesError: null });
+    try {
+      const list = await topicsApi.listMessages(topicId);
+      list.sort((a, b) => a.id - b.id);
+      set({
+        messagesByTopic: { ...get().messagesByTopic, [topicId]: list },
+        messagesLoading: false,
+      });
+    } catch (e) {
+      set({ messagesError: (e as ApiError).message, messagesLoading: false });
+    }
+  },
+
+  async createMessage(topicId, payload) {
+    set({ messagesError: null });
+    try {
+      const msg = await topicsApi.createMessage(topicId, payload);
+      const prev = get().messagesByTopic[topicId] ?? [];
+      set({
+        messagesByTopic: {
+          ...get().messagesByTopic,
+          [topicId]: [...prev, msg],
+        },
+      });
+      return msg;
+    } catch (e) {
+      set({ messagesError: (e as ApiError).message });
+      return null;
+    }
+  },
+
+  clearError() {
+    set({ error: null, messagesError: null });
+  },
+
+  reset() {
+    set({
+      items: [],
+      loading: false,
+      error: null,
+      messagesByTopic: {},
+      messagesLoading: false,
+      messagesError: null,
+    });
+  },
+}));
+
+/** Удобный хук для списка топиков */
+export const useTopics = () => {
+  const {
+    items,
+    loading,
+    error,
+    fetchAll,
+    create,
+    update,
+    remove,
+    clearError,
+  } = useTopicStore();
+  return {
+    items,
+    loading,
+    error,
+    fetchAll,
+    create,
+    update,
+    remove,
+    clearError,
+  };
+};
+
+const EMPTY_MESSAGES: Message[] = [];
+
+export const useTopicMessages = (topicId: number) => {
+  const messages = useTopicStore(
+    (s) => s.messagesByTopic[topicId] ?? EMPTY_MESSAGES,
+  );
+  const messagesLoading = useTopicStore((s) => s.messagesLoading);
+  const messagesError = useTopicStore((s) => s.messagesError);
+  const fetchMessages = useTopicStore((s) => s.fetchMessages);
+  const createMessage = useTopicStore((s) => s.createMessage);
+
+  return {
+    messages,
+    messagesLoading,
+    messagesError,
+    fetchMessages,
+    createMessage,
+  };
+};

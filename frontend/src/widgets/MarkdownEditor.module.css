@@ -1,0 +1,19 @@
+.root {
+  border: 2px solid var(--border-color, #456055);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.root :global(.md-editor) {
+  background-color: #06110e;
+  /* color: #4ccd9a; */
+}
+
+.root :global(.md-editor-toolbar-wrapper) {
+  background-color: #0b1210;
+  border-bottom: 1px solid var(--border-color, #456055);
+}
+
+.root :global(.md-editor-input-wrapper) {
+  background-color: #06110e;
+}

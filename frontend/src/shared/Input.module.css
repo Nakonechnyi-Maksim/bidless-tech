@@ -1,0 +1,78 @@
+.wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.label {
+  font-size: 0.85rem;
+  color: var(--muted, #7fa89a);
+}
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font: inherit;
+  transition: all 0.2s;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.root:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Вариант primary — как ваша кнопка */
+.primary {
+  background-color: #3dff9a;
+  color: #000;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: #44b97d;
+}
+
+.primary:focus {
+  background-color: #44b97d;
+  border-color: #387254;
+}
+
+.primary::placeholder {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* Вариант secondary */
+.secondary {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: #d1d5db;
+}
+
+.secondary:focus {
+  background-color: #d1d5db;
+  border-color: #9ca3af;
+}
+
+.secondary::placeholder {
+  color: rgba(17, 24, 39, 0.5);
+}
+
+/* Ошибка */
+.invalid {
+  border-color: #ff6b6b;
+}
+
+.error {
+  font-size: 0.85rem;
+  color: #ff6b6b;
+}
