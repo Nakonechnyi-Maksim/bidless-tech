@@ -76,3 +76,45 @@
   font-size: 0.85rem;
   color: #ff6b6b;
 }
+
+.inputRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  overflow: visible;
+}
+
+.inputRow .root {
+  flex: 1;
+}
+
+.emojiWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.emojiButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-color, #456055);
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  user-select: none;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+  background: transparent;
+  color: inherit;
+}
+
+.emojiButton:hover {
+  border-color: #3dff9a;
+  background-color: rgba(61, 255, 154, 0.08);
+}

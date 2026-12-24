@@ -4,6 +4,7 @@ import Input from "../shared/Input";
 import { useAuth } from "../stores/user.store";
 import { useMessages } from "../stores/message.store";
 import styles from "./MainChat.module.css";
+import MessageText from "./MessageText/MessageText";
 
 export default function MainChat(): ReactElement {
   const { current } = useAuth();
@@ -67,7 +68,9 @@ export default function MainChat(): ReactElement {
                   })}
                 </span>
               </div>
-              <div className={styles.messageText}>{m.content}</div>
+              <div className={styles.messageText}>
+                <MessageText text={m.content} />
+              </div>
             </div>
           );
         })}
@@ -79,6 +82,7 @@ export default function MainChat(): ReactElement {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleKeyDown}
+          withEmoji
         />
         <Button
           variant="primary"

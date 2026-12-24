@@ -6,6 +6,7 @@ import { useTopicStore, useTopicMessages } from "../stores/topic.store";
 import styles from "./TopicPage.module.css";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import MessageText from "../widgets/MessageText/MessageText";
 
 interface TopicPageProps {
   topicId: number;
@@ -111,7 +112,9 @@ export default function TopicPage({
                   })}
                 </span>
               </div>
-              <div className={styles.messageText}>{m.content}</div>
+              <div className={styles.messageText}>
+                <MessageText text={m.content} />
+              </div>
             </div>
           );
         })}
@@ -123,6 +126,7 @@ export default function TopicPage({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleKeyDown}
+          withEmoji
         />
         <Button
           label={sending ? "…" : "Отправить"}
