@@ -130,7 +130,9 @@ export default function TopicPage(): ReactElement {
         <div className={styles.back} onClick={() => navigate("/main")}>
           ← Назад
         </div>
-        <h1 className={styles.title}>{topic?.theme ?? "Топик"}</h1>
+        <h1 className={styles.title}>
+          <MessageText text={topic?.theme ?? "Топик"} />
+        </h1>
         {topic && (
           <div className={styles.meta}>
             {topic.authorLogin} ·{" "}

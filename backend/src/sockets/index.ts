@@ -5,6 +5,14 @@ import { userRepo } from "../repositories/users.repository";
 import { topicRepo } from "../repositories/topics.repository";
 import { messageRepo } from "../repositories/messages.repository";
 import type { Message } from "../db/schema";
+import { createRateLimiter } from "./rateLimit";
+
+const messageLimiter = createRateLimiter({
+  windowMs: 30_000, // 30 секунд
+  max: 5, // не больше 5 сообщений за 30 секунд
+});
+
+setInterval(() => messageLimiter.cleanup(), 60_000).unref?.();
 
 const onlineUsers = new Map<number, Set<string>>();
 
@@ -201,6 +209,15 @@ export function initSockets(io: Server) {
       "message:send",
       async (payload: SendMessagePayload, ack: Ack<Message>) => {
         try {
+          const user = socket.data.user as AuthenticatedUser;
+
+          if (!messageLimiter.check(`msg:${user.userId}`)) {
+            const retry = messageLimiter.retryAfter(`msg:${user.userId}`);
+            throw new Error(
+              `Слишком много сообщений. Попробуйте через ${Math.ceil(retry / 1000)} сек.`,
+            );
+          }
+
           if (!payload || typeof payload.content !== "string") {
             throw new Error("Некорректное сообщение");
           }
