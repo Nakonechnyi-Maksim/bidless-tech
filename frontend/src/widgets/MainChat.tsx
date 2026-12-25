@@ -99,7 +99,6 @@ export default function MainChat(): ReactElement {
 
       <div className={styles.messages} ref={listRef}>
         {loading && <div className={styles.info}>Загрузка…</div>}
-        {error && <div className={styles.error}>{error}</div>}
 
         {!loading && !error && items.length === 0 && (
           <div className={styles.info}>Пока сообщений нет</div>
@@ -129,6 +128,7 @@ export default function MainChat(): ReactElement {
             </div>
           );
         })}
+        {error && <div className={styles.error}>{error}</div>}
       </div>
 
       <div className={styles.composer}>

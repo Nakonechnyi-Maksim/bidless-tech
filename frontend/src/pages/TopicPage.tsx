@@ -149,7 +149,6 @@ export default function TopicPage(): ReactElement {
         <p>Комментарии</p>
         <div className={styles.messages} ref={listRef}>
           {messagesLoading && <div className={styles.info}>Загрузка…</div>}
-          {messagesError && <div className={styles.error}>{messagesError}</div>}
 
           {!messagesLoading && !messagesError && messages.length === 0 && (
             <div className={styles.info}>Пока сообщений нет</div>
@@ -180,6 +179,7 @@ export default function TopicPage(): ReactElement {
               </div>
             );
           })}
+          {messagesError && <div className={styles.error}>{messagesError}</div>}
         </div>
         <div className={styles.composer}>
           <Input
