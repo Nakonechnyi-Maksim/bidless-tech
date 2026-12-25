@@ -6,6 +6,7 @@ import { useAuth } from "../stores/user.store";
 import { useTopics } from "../stores/topic.store";
 import type { TopicTag } from "../interfaces/topics.int";
 import styles from "./MainTopic.module.css";
+import MessageText from "./MessageText/MessageText";
 
 const TAGS: TopicTag[] = ["Кокинг", "Игрульки", "Другое", "ИТ"];
 
@@ -97,11 +98,15 @@ export default function MainTopic({
                 onClick={() => onOpenTopic(t.id)}
               >
                 <div className={styles.topicTop}>
-                  <div className={styles.topicTheme}>{t.theme}</div>
+                  <div className={styles.topicTheme}>
+                    <MessageText text={t.theme} />
+                  </div>
                   <div className={styles.topicTag}>{t.tag}</div>
                 </div>
                 {t.content && (
-                  <div className={styles.topicPreview}>{t.content}</div>
+                  <div className={styles.topicPreview}>
+                    <MessageText text={t.content} />
+                  </div>
                 )}
                 <div className={styles.topicMeta}>
                   {t.authorLogin} · {new Date(t.createdAt).toLocaleDateString()}

@@ -55,7 +55,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const insertEmoji = (id: string) => {
     const input = localRef.current;
     if (!input) return;
-    console.warn(input);
     const token = ` :${id}: `;
     const start = input.selectionStart ?? input.value.length;
     const end = input.selectionEnd ?? input.value.length;

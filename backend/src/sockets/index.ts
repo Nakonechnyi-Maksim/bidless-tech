@@ -6,6 +6,15 @@ import { topicRepo } from "../repositories/topics.repository";
 import { messageRepo } from "../repositories/messages.repository";
 import type { Message } from "../db/schema";
 
+const onlineUsers = new Map<number, Set<string>>();
+
+function broadcastOnline(io: Server) {
+  io.emit("online:count", {
+    users: onlineUsers.size,
+    sockets: io.engine.clientsCount,
+  });
+}
+
 interface AuthenticatedUser {
   userId: number;
   login: string;
@@ -141,6 +150,14 @@ export function initSockets(io: Server) {
 
   io.on("connection", (socket: Socket) => {
     const user = socket.data.user as AuthenticatedUser;
+
+    // добавляем пользователя в online
+    if (!onlineUsers.has(user.userId)) {
+      onlineUsers.set(user.userId, new Set());
+    }
+    onlineUsers.get(user.userId)!.add(socket.id);
+
+    broadcastOnline(io);
 
     console.log(`Socket connected: ${user.login}`);
 
@@ -334,6 +351,15 @@ export function initSockets(io: Server) {
     );
 
     socket.on("disconnect", () => {
+      const set = onlineUsers.get(user.userId);
+      set?.delete(socket.id);
+
+      if (set && set.size === 0) {
+        onlineUsers.delete(user.userId);
+      }
+
+      broadcastOnline(io);
+
       console.log(`Socket disconnected: ${user.login}`);
     });
   });

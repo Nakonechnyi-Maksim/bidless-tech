@@ -2,16 +2,17 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import Button from "../shared/Button";
 import Input from "../shared/Input";
 import { useAuth } from "../stores/user.store";
-import { useMessages } from "../stores/message.store";
+import { useMessages, useMessageStore } from "../stores/message.store";
+import { usePresence } from "../stores/presence.store";
 import styles from "./MainChat.module.css";
 import MessageText from "./MessageText/MessageText";
 import { chatSocket, connectChatSocket } from "../socket/socket";
-import { useMessageStore } from "../stores/message.store";
 import type { Message } from "../interfaces/messages.int";
 
 export default function MainChat(): ReactElement {
   const { current } = useAuth();
   const { items, loading, error, fetchAll, create } = useMessages();
+  const { online, setOnline } = usePresence();
 
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
@@ -25,21 +26,19 @@ export default function MainChat(): ReactElement {
     let active = true;
 
     const onNewMessage = (data: { message: Message }) => {
-      if (active) {
-        useMessageStore.getState().upsert(data.message);
-      }
+      if (active) useMessageStore.getState().upsert(data.message);
     };
 
     const onUpdatedMessage = (message: Message) => {
-      if (active) {
-        useMessageStore.getState().applyUpdate(message);
-      }
+      if (active) useMessageStore.getState().applyUpdate(message);
     };
 
     const onDeletedMessage = (data: { id: number }) => {
-      if (active) {
-        useMessageStore.getState().removeLocal(data.id);
-      }
+      if (active) useMessageStore.getState().removeLocal(data.id);
+    };
+
+    const onOnlineCount = (count: number) => {
+      if (active) setOnline({ users: count });
     };
 
     connectChatSocket()
@@ -49,13 +48,12 @@ export default function MainChat(): ReactElement {
         socket.on("message:new", onNewMessage);
         socket.on("message:updated", onUpdatedMessage);
         socket.on("message:deleted", onDeletedMessage);
+        socket.on("online:count", onOnlineCount);
 
         socket.emit("chat:join");
       })
       .catch((error) => {
-        if (active) {
-          console.error("Socket connection error:", error);
-        }
+        if (active) console.error("Socket connection error:", error);
       });
 
     return () => {
@@ -64,12 +62,13 @@ export default function MainChat(): ReactElement {
       chatSocket.off("message:new", onNewMessage);
       chatSocket.off("message:updated", onUpdatedMessage);
       chatSocket.off("message:deleted", onDeletedMessage);
+      chatSocket.off("online:count", onOnlineCount);
 
       if (chatSocket.connected) {
         chatSocket.emit("chat:leave");
       }
     };
-  }, []);
+  }, [setOnline]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -93,7 +92,10 @@ export default function MainChat(): ReactElement {
 
   return (
     <div className={styles.mainMainChatContainer}>
-      <h1 className={styles.title}>Курилка</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Курилка</h1>
+        <p className={styles.onlineWrapper}>В курилке: {online}</p>
+      </div>
 
       <div className={styles.messages} ref={listRef}>
         {loading && <div className={styles.info}>Загрузка…</div>}
