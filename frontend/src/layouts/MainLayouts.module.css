@@ -7,3 +7,19 @@
   box-sizing: border-box;
   align-items: center;
 }
+
+@media (max-width: 768px) {
+  .mainMainLayoutsContainer {
+    height: 100dvh; /* вместо 100vh — корректно с адресной строкой */
+    padding: 10px;
+    gap: 4px;
+    align-items: stretch; /* на мобильных растягиваем на всю ширину */
+  }
+}
+
+@media (max-width: 480px) {
+  .mainMainLayoutsContainer {
+    padding: 8px;
+    gap: 3px;
+  }
+}

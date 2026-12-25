@@ -23,3 +23,35 @@
   list-style-type: none;
   gap: 5px;
 }
+
+@media (max-width: 768px) {
+  .wrapperBar {
+    padding: 8px 10px;
+    border-radius: 6px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+
+  .wrapperList {
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .wrapperList::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wrapperBar {
+    padding: 6px 8px;
+    border-radius: 4px;
+  }
+
+  .wrapperList {
+    gap: 2px;
+  }
+}

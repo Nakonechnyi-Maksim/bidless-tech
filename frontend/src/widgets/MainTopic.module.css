@@ -147,3 +147,92 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+@media (max-width: 768px) {
+  .mainMainTopicContainer {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .wrapperHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .wrapperHeader > h1 {
+    font-size: 1.35rem;
+  }
+
+  .wrapperContent {
+    max-height: 60vh;
+  }
+
+  .topicsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .topicCard {
+    padding: 10px;
+    min-height: 110px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mainMainTopicContainer {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 6px;
+  }
+
+  .wrapperHeader {
+    gap: 8px;
+  }
+
+  .wrapperHeader > h1 {
+    font-size: 1.2rem;
+  }
+
+  .wrapperContent {
+    max-height: 55vh;
+  }
+
+  .topicsGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .topicCard {
+    padding: 10px;
+    min-height: 100px;
+    border-radius: 6px;
+  }
+
+  .topicTheme {
+    font-size: 1rem;
+  }
+
+  .topicPreview {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .topicMeta {
+    font-size: 0.7rem;
+  }
+
+  .tagFilter {
+    gap: 4px;
+  }
+
+  .tag {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+
+  .topicTag {
+    font-size: 0.65rem;
+    padding: 2px 5px;
+  }
+}

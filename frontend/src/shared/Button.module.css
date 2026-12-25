@@ -38,3 +38,11 @@
 .secondary:hover:not(:disabled) {
   background-color: #d1d5db;
 }
+
+@media (max-width: 480px) {
+  .root {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+  }
+}

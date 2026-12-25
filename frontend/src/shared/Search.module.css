@@ -61,3 +61,21 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+@media (max-width: 480px) {
+  .root {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .input {
+    min-width: 0; /* убираем 160px, чтобы не ломать узкие экраны */
+    font-size: 16px; /* iOS не зумит при фокусе */
+  }
+
+  .button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+}

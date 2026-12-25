@@ -99,3 +99,50 @@
   font-size: 0.95rem;
   letter-spacing: 0.02em;
 }
+
+@media (max-width: 768px) {
+  .main {
+    gap: 24px;
+    padding: 20px 4vw;
+  }
+
+  .logo {
+    width: 80%;
+  }
+}
+
+@media (max-width: 480px) {
+  .main {
+    gap: 24px; /* было 20px — чуть больше воздуха между логотипом и кнопками */
+    padding: 16px 16px; /* фиксированные 16px вместо 4vw — предсказуемее */
+    justify-content: flex-start;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .logo {
+    width: min(92%, 320px);
+    margin-bottom: 8px; /* доп. отступ под логотипом */
+  }
+
+  .actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px; /* больше между кнопками */
+    box-sizing: border-box;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.95rem;
+    padding: 10px 16px;
+  }
+
+  .footer {
+    font-size: 0.85rem;
+    padding: 14px 12px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}

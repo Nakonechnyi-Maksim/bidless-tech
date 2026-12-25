@@ -17,3 +17,33 @@
 .root :global(.md-editor-input-wrapper) {
   background-color: #06110e;
 }
+
+@media (max-width: 768px) {
+  .root :global(.md-editor) {
+    font-size: 0.9rem;
+  }
+
+  .root :global(.md-editor-toolbar-wrapper) {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .root {
+    border-radius: 6px;
+  }
+
+  .root :global(.md-editor) {
+    font-size: 0.85rem;
+  }
+
+  .root :global(.md-editor-toolbar-wrapper) {
+    padding: 4px;
+  }
+
+  .root :global(.md-editor-input-wrapper) {
+    min-height: 140px;
+  }
+}

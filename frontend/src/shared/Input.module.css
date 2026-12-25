@@ -118,3 +118,29 @@
   border-color: #3dff9a;
   background-color: rgba(61, 255, 154, 0.08);
 }
+
+@media (max-width: 480px) {
+  .root {
+    padding: 10px 12px;
+    font-size: 16px; /* iOS не зумит инпут при фокусе */
+    min-height: 44px;
+  }
+
+  .label {
+    font-size: 0.8rem;
+  }
+
+  .inputRow {
+    gap: 4px;
+  }
+
+  .emojiButton {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+
+  .error {
+    font-size: 0.8rem;
+  }
+}

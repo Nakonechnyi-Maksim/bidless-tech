@@ -44,3 +44,17 @@ body {
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+@media (max-width: 768px) {
+  body {
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Скрываем кастомный скроллбар на мобильных — там системный */
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}

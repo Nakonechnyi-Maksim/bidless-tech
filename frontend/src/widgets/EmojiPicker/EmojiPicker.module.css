@@ -41,3 +41,31 @@
   object-fit: contain;
   pointer-events: none;
 }
+
+@media (max-width: 480px) {
+  .picker {
+    position: fixed;
+    left: 50%;
+    bottom: 90px; /* отступ над клавиатурой/композером */
+    transform: translateX(-50%);
+    width: 92vw;
+    max-width: none;
+    border-radius: 8px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(6, 1fr);
+    padding: 6px;
+    gap: 1px;
+    max-height: 220px;
+  }
+
+  .cell {
+    min-height: 44px; /* тач-цель */
+  }
+
+  .gif {
+    width: 28px;
+    height: 28px;
+  }
+}

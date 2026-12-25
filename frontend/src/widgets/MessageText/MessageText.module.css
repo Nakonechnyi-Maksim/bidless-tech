@@ -10,3 +10,10 @@
   object-fit: contain;
   vertical-align: middle;
 }
+
+@media (max-width: 480px) {
+  .emoji {
+    width: 24px;
+    height: 24px;
+  }
+}
