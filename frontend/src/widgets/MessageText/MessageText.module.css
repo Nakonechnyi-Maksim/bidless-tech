@@ -11,6 +11,17 @@
   vertical-align: middle;
 }
 
+.link {
+  color: #355a97;
+  text-decoration: underline;
+  word-break: break-word;
+  transition: opacity 0.2s;
+}
+
+.link:hover {
+  opacity: 0.8;
+}
+
 @media (max-width: 480px) {
   .emoji {
     width: 24px;
