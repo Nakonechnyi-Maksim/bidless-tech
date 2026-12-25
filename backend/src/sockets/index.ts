@@ -89,10 +89,13 @@ function canManageMessage(user: AuthenticatedUser, message: Message): boolean {
   return user.login === message.authorLogin;
 }
 
-function acknowledgeError(ack: Ack, error: unknown) {
+function acknowledgeError<T>(ack: Ack<T> | undefined, error: unknown) {
   const message = error instanceof Error ? error.message : "Внутренняя ошибка";
 
-  ack({ ok: false, error: message });
+  ack?.({
+    ok: false,
+    error: message,
+  });
 }
 
 export function initSockets(io: Server) {
