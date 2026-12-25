@@ -11,6 +11,6 @@ router.post("/", authMiddleware, topicController.create);
 router.patch("/:id", authMiddleware, topicController.update);
 router.delete("/:id", authMiddleware, topicController.remove);
 router.get("/:id/messages", topicController.listMessages);
-router.post("/:id/messages", messageController.createForTopic);
+router.post("/:id/messages", authMiddleware, messageController.createForTopic);
 
 export default router;

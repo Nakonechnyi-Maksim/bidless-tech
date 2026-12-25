@@ -1,15 +1,29 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { createServer } from "http";
+import { Server } from "socket.io";
+import cookieParser from "cookie-parser";
+
 import topicRouter from "./routes/topics.route";
 import userRouter from "./routes/users.route";
 import authRouter from "./routes/auth.route";
 import messagesRouter from "./routes/messages.route";
+
 import { errorHandler, notFound } from "./middlewares/error";
-import cookieParser from "cookie-parser";
 import { runMigrations } from "./db/migrate";
+import { initSockets } from "./sockets/index";
 
 const app = express();
+
+const httpServer = createServer(app);
+
+const io = new Server(httpServer, {
+  cors: {
+    origin: "http://localhost:5173",
+    credentials: true,
+  },
+});
 
 app.use(
   cors({
@@ -29,17 +43,21 @@ app.use("/api/messages", messagesRouter);
 app.use(notFound);
 app.use(errorHandler);
 
+initSockets(io);
+
 const PORT = Number(process.env.API_PORT) || 3000;
 
 async function start() {
   try {
-    await runMigrations(); // сначала миграции
-    app.listen(PORT, () => {
+    await runMigrations();
+
+    httpServer.listen(PORT, () => {
       console.log(`🚀 Server: http://localhost:${PORT}`);
+      console.log(`🔌 WebSocket: ws://localhost:${PORT}`);
     });
   } catch (err) {
     console.error("❌ Ошибка миграции, сервер не запущен:", err);
-    process.exit(1); // не стартуем с несинхронизированной БД
+    process.exit(1);
   }
 }
 

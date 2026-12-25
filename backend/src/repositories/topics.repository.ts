@@ -75,4 +75,13 @@ export const topicRepo = {
       .returning();
     return Boolean(deleted);
   },
+  async findTopicIdByMessageId(messageId: number): Promise<number | undefined> {
+    const [row] = await db
+      .select({ topicId: topicMessages.topicId })
+      .from(topicMessages)
+      .where(eq(topicMessages.messageId, messageId))
+      .limit(1);
+
+    return row?.topicId;
+  },
 };

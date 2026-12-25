@@ -4,8 +4,6 @@ import Input from "../shared/Input";
 import { useAuth } from "../stores/user.store";
 import { useTopicStore, useTopicMessages } from "../stores/topic.store";
 import styles from "./TopicPage.module.css";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import MessageText from "../widgets/MessageText/MessageText";
 
 interface TopicPageProps {
@@ -82,7 +80,7 @@ export default function TopicPage({
 
       {topic?.content && (
         <div className={styles.topicContent}>
-          <Markdown remarkPlugins={[remarkGfm]}>{topic.content}</Markdown>
+          <MessageText text={topic.content} />
         </div>
       )}
 
