@@ -5,6 +5,9 @@ import { useAuth } from "../stores/user.store";
 import { useMessages } from "../stores/message.store";
 import styles from "./MainChat.module.css";
 import MessageText from "./MessageText/MessageText";
+import { chatSocket, connectChatSocket } from "../socket/socket";
+import { useMessageStore } from "../stores/message.store";
+import type { Message } from "../interfaces/messages.int";
 
 export default function MainChat(): ReactElement {
   const { current } = useAuth();
@@ -17,6 +20,56 @@ export default function MainChat(): ReactElement {
   useEffect(() => {
     fetchAll({ fromTopic: false });
   }, [fetchAll]);
+
+  useEffect(() => {
+    let active = true;
+
+    const onNewMessage = (data: { message: Message }) => {
+      if (active) {
+        useMessageStore.getState().upsert(data.message);
+      }
+    };
+
+    const onUpdatedMessage = (message: Message) => {
+      if (active) {
+        useMessageStore.getState().applyUpdate(message);
+      }
+    };
+
+    const onDeletedMessage = (data: { id: number }) => {
+      if (active) {
+        useMessageStore.getState().removeLocal(data.id);
+      }
+    };
+
+    connectChatSocket()
+      .then((socket) => {
+        if (!active) return;
+
+        socket.on("message:new", onNewMessage);
+        socket.on("message:updated", onUpdatedMessage);
+        socket.on("message:deleted", onDeletedMessage);
+
+        socket.emit("chat:join");
+      })
+      .catch((error) => {
+        if (active) {
+          console.error("Socket connection error:", error);
+        }
+      });
+
+    return () => {
+      active = false;
+
+      chatSocket.off("message:new", onNewMessage);
+      chatSocket.off("message:updated", onUpdatedMessage);
+      chatSocket.off("message:deleted", onDeletedMessage);
+
+      if (chatSocket.connected) {
+        chatSocket.emit("chat:leave");
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const el = listRef.current;

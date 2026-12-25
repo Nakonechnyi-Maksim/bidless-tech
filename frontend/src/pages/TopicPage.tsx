@@ -5,6 +5,8 @@ import { useAuth } from "../stores/user.store";
 import { useTopicStore, useTopicMessages } from "../stores/topic.store";
 import styles from "./TopicPage.module.css";
 import MessageText from "../widgets/MessageText/MessageText";
+import { chatSocket, connectChatSocket } from "../socket/socket";
+import type { Message } from "../interfaces/messages.int";
 
 interface TopicPageProps {
   topicId: number;
@@ -39,6 +41,63 @@ export default function TopicPage({
   useEffect(() => {
     fetchMessages(topicId);
   }, [topicId, fetchMessages]);
+  useEffect(() => {
+    let active = true;
+
+    const onNewMessage = (data: { message: Message }) => {
+      if (active) {
+        useTopicStore.getState().upsertTopicMessage(topicId, data.message);
+      }
+    };
+
+    const onUpdatedMessage = (message: Message) => {
+      if (active) {
+        useTopicStore.getState().updateTopicMessage(topicId, message);
+      }
+    };
+
+    const onDeletedMessage = (data: { id: number }) => {
+      if (active) {
+        useTopicStore.getState().removeTopicMessage(topicId, data.id);
+      }
+    };
+
+    connectChatSocket()
+      .then((socket) => {
+        if (!active) return;
+
+        socket.on("message:new", onNewMessage);
+        socket.on("message:updated", onUpdatedMessage);
+        socket.on("message:deleted", onDeletedMessage);
+
+        socket.emit(
+          "topic:join",
+          topicId,
+          (response: { ok: boolean; error?: string }) => {
+            if (!response?.ok) {
+              console.error("Не удалось войти в топик:", response?.error);
+            }
+          },
+        );
+      })
+      .catch((error) => {
+        if (active) {
+          console.error("Socket connection error:", error);
+        }
+      });
+
+    return () => {
+      active = false;
+
+      chatSocket.off("message:new", onNewMessage);
+      chatSocket.off("message:updated", onUpdatedMessage);
+      chatSocket.off("message:deleted", onDeletedMessage);
+
+      if (chatSocket.connected) {
+        chatSocket.emit("topic:leave", topicId);
+      }
+    };
+  }, [topicId]);
 
   useEffect(() => {
     const el = listRef.current;

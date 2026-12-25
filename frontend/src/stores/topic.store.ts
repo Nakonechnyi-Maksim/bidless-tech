@@ -7,6 +7,7 @@ import type {
   CreateTopicPayload,
   CreateMessagePayload,
 } from "../interfaces/index";
+import { emitWithAck } from "../socket/socket";
 
 interface TopicStore {
   items: Topic[];
@@ -16,6 +17,10 @@ interface TopicStore {
   messagesByTopic: Record<number, Message[]>;
   messagesLoading: boolean;
   messagesError: string | null;
+
+  upsertTopicMessage: (topicId: number, message: Message) => void;
+  updateTopicMessage: (topicId: number, message: Message) => void;
+  removeTopicMessage: (topicId: number, messageId: number) => void;
 
   fetchAll: () => Promise<void>;
   fetchById: (id: number) => Promise<Topic | null>;
@@ -44,6 +49,44 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
   messagesByTopic: {},
   messagesLoading: false,
   messagesError: null,
+
+  upsertTopicMessage(topicId, message) {
+    const current = get().messagesByTopic[topicId] ?? [];
+
+    const exists = current.some((m) => m.id === message.id);
+
+    set({
+      messagesByTopic: {
+        ...get().messagesByTopic,
+        [topicId]: (exists
+          ? current.map((m) => (m.id === message.id ? message : m))
+          : [...current, message]
+        ).sort((a, b) => a.id - b.id),
+      },
+    });
+  },
+
+  updateTopicMessage(topicId, message) {
+    const current = get().messagesByTopic[topicId] ?? [];
+
+    set({
+      messagesByTopic: {
+        ...get().messagesByTopic,
+        [topicId]: current.map((m) => (m.id === message.id ? message : m)),
+      },
+    });
+  },
+
+  removeTopicMessage(topicId, messageId) {
+    const current = get().messagesByTopic[topicId] ?? [];
+
+    set({
+      messagesByTopic: {
+        ...get().messagesByTopic,
+        [topicId]: current.filter((m) => m.id !== messageId),
+      },
+    });
+  },
 
   async fetchAll() {
     set({ loading: true, error: null });
@@ -119,18 +162,17 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
 
   async createMessage(topicId, payload) {
     set({ messagesError: null });
+
     try {
-      const msg = await topicsApi.createMessage(topicId, payload);
-      const prev = get().messagesByTopic[topicId] ?? [];
-      set({
-        messagesByTopic: {
-          ...get().messagesByTopic,
-          [topicId]: [...prev, msg],
-        },
+      const msg = await emitWithAck<Message>("message:send", {
+        content: payload.content,
+        topicId,
       });
+
+      get().upsertTopicMessage(topicId, msg);
       return msg;
     } catch (e) {
-      set({ messagesError: (e as ApiError).message });
+      set({ messagesError: (e as Error).message });
       return null;
     }
   },
