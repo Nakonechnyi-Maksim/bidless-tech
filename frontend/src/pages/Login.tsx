@@ -3,29 +3,24 @@ import Button from "../shared/Button";
 import { useAuth } from "../stores/user.store";
 import styles from "./Auth.module.css";
 import Input from "../shared/Input";
+import { useNavigate } from "react-router-dom";
 
-interface LoginPageProps {
-  onBack: () => void;
-  onRegister: () => void;
-}
-
-export default function Login({
-  onBack,
-  onRegister,
-}: LoginPageProps): ReactElement {
+export default function Login(): ReactElement {
+  const navigate = useNavigate();
   const { auth, authLoading, authError } = useAuth();
   const [login, setLoginValue] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = async () => {
     if (!login || !password) return;
-    await auth({ login: login, password });
+    const user = await auth({ login, password });
+    if (user) navigate("/main");
   };
 
   return (
     <div className={styles.root}>
       <div className={styles.card}>
-        <div className={styles.back} onClick={onBack}>
+        <div className={styles.back} onClick={() => navigate("/")}>
           ← Назад
         </div>
 
@@ -58,7 +53,7 @@ export default function Login({
 
         <div className={styles.switch}>
           Нет аккаунта?{" "}
-          <span className={styles.link} onClick={onRegister}>
+          <span className={styles.link} onClick={() => navigate("/register")}>
             Зарегистрироваться
           </span>
         </div>

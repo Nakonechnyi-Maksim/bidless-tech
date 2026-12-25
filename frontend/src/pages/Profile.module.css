@@ -1,0 +1,287 @@
+.mainProfileContainer {
+  width: 60%;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  padding: 15px;
+  box-sizing: border-box;
+  align-items: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.back {
+  align-self: flex-start;
+  color: #7fa89a;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+  padding: 4px 0;
+}
+
+.back:hover {
+  color: #3dff9a;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  padding: 15px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  background-color: #06110e;
+  box-sizing: border-box;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #3dff9a;
+  color: #06110e;
+  font-size: 1.6rem;
+  font-weight: 700;
+  user-select: none;
+}
+
+.infoBlock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.label {
+  color: #7fa89a;
+}
+
+.value {
+  color: #d9f5e8;
+  word-break: break-word;
+  text-align: right;
+}
+
+.role {
+  color: #3dff9a;
+  text-transform: capitalize;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #3dff9a;
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sectionTitle {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.topicsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.topicRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+}
+
+.topicTheme {
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.topicMeta {
+  color: #7fa89a;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.info {
+  color: #7fa89a;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.topicRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.topicRow:hover {
+  border-color: #3dff9a;
+  background-color: rgba(61, 255, 154, 0.06);
+}
+
+/* -------- Мобильные -------- */
+@media (max-width: 900px) {
+  .mainProfileContainer {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .header {
+    width: 100%;
+  }
+
+  .card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .mainProfileContainer {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .card {
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .infoBlock {
+    width: 100%;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .value {
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .actions > button {
+    width: 100%;
+  }
+
+  .footer {
+    justify-content: stretch;
+  }
+
+  .footer > button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .mainProfileContainer {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 1.3rem;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.4rem;
+  }
+
+  .card {
+    border-radius: 6px;
+  }
+
+  .topicRow {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

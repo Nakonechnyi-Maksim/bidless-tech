@@ -2,25 +2,26 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import Button from "../shared/Button";
 import Input from "../shared/Input";
 import { useAuth } from "../stores/user.store";
-import { useTopicStore, useTopicMessages } from "../stores/topic.store";
-import styles from "./TopicPage.module.css";
+import {
+  useTopicStore,
+  useTopicMessages,
+  useTopics,
+} from "../stores/topic.store";
 import MessageText from "../widgets/MessageText/MessageText";
 import { chatSocket, connectChatSocket } from "../socket/socket";
 import type { Message } from "../interfaces/messages.int";
+import { useParams, useNavigate } from "react-router-dom";
+import Title from "../shared/Title";
+import styles from "./TopicPage.module.css";
 
-interface TopicPageProps {
-  topicId: number;
-  onBack: () => void;
-}
-
-export default function TopicPage({
-  topicId,
-  onBack,
-}: TopicPageProps): ReactElement {
+export default function TopicPage(): ReactElement {
   const { current } = useAuth();
+  const { id } = useParams<{ id: string }>();
+  const topicId = Number(id);
+  const navigate = useNavigate();
 
   const topic = useTopicStore((s) => s.items.find((t) => t.id === topicId));
-  const fetchTopic = useTopicStore((s) => s.fetchById);
+  const { fetchById } = useTopics();
 
   const {
     messages,
@@ -35,8 +36,8 @@ export default function TopicPage({
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!topic) fetchTopic(topicId);
-  }, [topic, topicId, fetchTopic]);
+    if (!topic) fetchById(topicId);
+  }, [topic, topicId, fetchById]);
 
   useEffect(() => {
     fetchMessages(topicId);
@@ -124,8 +125,9 @@ export default function TopicPage({
 
   return (
     <div className={styles.root}>
+      <Title title={topic?.theme ?? ""} />
       <div className={styles.header}>
-        <div className={styles.back} onClick={onBack}>
+        <div className={styles.back} onClick={() => navigate("/main")}>
           ← Назад
         </div>
         <h1 className={styles.title}>{topic?.theme ?? "Топик"}</h1>
@@ -136,60 +138,61 @@ export default function TopicPage({
           </div>
         )}
       </div>
-
       {topic?.content && (
         <div className={styles.topicContent}>
           <MessageText text={topic.content} />
         </div>
       )}
+      <div className={styles.commentSectionWrapper}>
+        <p>Комментарии</p>
+        <div className={styles.messages} ref={listRef}>
+          {messagesLoading && <div className={styles.info}>Загрузка…</div>}
+          {messagesError && <div className={styles.error}>{messagesError}</div>}
 
-      <div className={styles.messages} ref={listRef}>
-        {messagesLoading && <div className={styles.info}>Загрузка…</div>}
-        {messagesError && <div className={styles.error}>{messagesError}</div>}
+          {!messagesLoading && !messagesError && messages.length === 0 && (
+            <div className={styles.info}>Пока сообщений нет</div>
+          )}
 
-        {!messagesLoading && !messagesError && messages.length === 0 && (
-          <div className={styles.info}>Пока сообщений нет</div>
-        )}
+          {messages.map((m) => {
+            const mine = current?.login === m.authorLogin;
+            return (
+              <div
+                key={m.id}
+                className={`${styles.message} ${mine ? styles.mine : styles.other}`}
+              >
+                <div className={styles.messageMeta}>
+                  <span className={styles.author}>
+                    {mine ? "Вы" : m.authorLogin}
+                  </span>
+                  <span className={styles.time}>
+                    {new Date(m.createdAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
 
-        {messages.map((m) => {
-          const mine = current?.login === m.authorLogin;
-          return (
-            <div
-              key={m.id}
-              className={`${styles.message} ${mine ? styles.mine : styles.other}`}
-            >
-              <div className={styles.messageMeta}>
-                <span className={styles.author}>
-                  {mine ? "Вы" : m.authorLogin}
-                </span>
-                <span className={styles.time}>
-                  {new Date(m.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
+                <div className={styles.messageText}>
+                  <MessageText text={m.content} />
+                </div>
               </div>
-              <div className={styles.messageText}>
-                <MessageText text={m.content} />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className={styles.composer}>
-        <Input
-          placeholder="Сообщение…"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          onKeyDown={handleKeyDown}
-          withEmoji
-        />
-        <Button
-          label={sending ? "…" : "Отправить"}
-          onClick={sending ? undefined : handleSend}
-          disabled={sending || !content.trim()}
-        />
+            );
+          })}
+        </div>
+        <div className={styles.composer}>
+          <Input
+            placeholder="Сообщение…"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            onKeyDown={handleKeyDown}
+            withEmoji
+          />
+          <Button
+            label={sending ? "…" : "Отправить"}
+            onClick={sending ? undefined : handleSend}
+            disabled={sending || !content.trim()}
+          />
+        </div>
       </div>
     </div>
   );

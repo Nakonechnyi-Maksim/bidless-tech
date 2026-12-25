@@ -1,47 +1,79 @@
 .mainTopBarContainer {
   width: 100%;
-  /* height: 100%; */
   display: flex;
   flex-direction: column;
 }
 
 .wrapperBar {
-  border: 2px solid;
+  border: 2px solid var(--border-color);
   border-radius: 10px;
-  border-color: var(--border-color);
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
   padding: 10px;
   gap: 5px;
 }
 
-.wrapperList {
+.brand {
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.actions {
   display: flex;
   align-items: center;
-  flex-direction: row;
-  list-style-type: none;
-  gap: 5px;
+  gap: 12px;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+
+.user:hover {
+  opacity: 0.8;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #3dff9a;
+  color: #06110e;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.login {
+  color: #7fa89a;
+  font-size: 0.95rem;
 }
 
 @media (max-width: 768px) {
   .wrapperBar {
     padding: 8px 10px;
     border-radius: 6px;
-    gap: 4px;
-    justify-content: flex-start;
   }
 
-  .wrapperList {
-    gap: 4px;
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+  .brand {
+    font-size: 1.2rem;
   }
 
-  .wrapperList::-webkit-scrollbar {
-    display: none;
+  .login {
+    display: none; /* на мобильных оставляем только аватар */
+  }
+
+  .actions {
+    gap: 8px;
   }
 }
 
@@ -51,7 +83,13 @@
     border-radius: 4px;
   }
 
-  .wrapperList {
-    gap: 2px;
+  .brand {
+    font-size: 1rem;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
   }
 }

@@ -102,7 +102,12 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const topic = await topicsApi.getById(id);
-      set({ loading: false });
+      set({
+        items: get().items.some((t) => t.id === id)
+          ? get().items.map((t) => (t.id === id ? topic : t))
+          : [...get().items, topic],
+        loading: false,
+      });
       return topic;
     } catch (e) {
       set({ error: (e as ApiError).message, loading: false });
@@ -200,6 +205,7 @@ export const useTopics = () => {
     loading,
     error,
     fetchAll,
+    fetchById,
     create,
     update,
     remove,
@@ -210,6 +216,7 @@ export const useTopics = () => {
     loading,
     error,
     fetchAll,
+    fetchById,
     create,
     update,
     remove,

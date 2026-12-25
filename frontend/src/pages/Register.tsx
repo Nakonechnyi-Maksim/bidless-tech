@@ -3,16 +3,10 @@ import Button from "../shared/Button";
 import { useAuth, useUserStore } from "../stores/user.store";
 import styles from "./Auth.module.css";
 import Input from "../shared/Input";
+import { useNavigate } from "react-router-dom";
 
-interface RegisterProps {
-  onBack: () => void;
-  onLogin: () => void;
-}
-
-export default function Register({
-  onBack,
-  onLogin,
-}: RegisterProps): ReactElement {
+export default function Register(): ReactElement {
+  const navigate = useNavigate();
   const { create, auth } = useUserStore();
   const { authLoading, authError, clearError } = useAuth();
 
@@ -30,16 +24,16 @@ export default function Register({
     }
 
     const user = await create({ name, login, email, password });
-    console.warn(user);
     if (user) {
       await auth({ login, password });
+      navigate("/main");
     }
   };
 
   return (
     <div className={styles.root}>
       <div className={styles.card}>
-        <div className={styles.back} onClick={onBack}>
+        <div className={styles.back} onClick={() => navigate("/")}>
           ← Назад
         </div>
 
@@ -83,7 +77,7 @@ export default function Register({
 
         <div className={styles.switch}>
           Уже есть аккаунт?{" "}
-          <span className={styles.link} onClick={onLogin}>
+          <span className={styles.link} onClick={() => navigate("/login")}>
             Войти
           </span>
         </div>

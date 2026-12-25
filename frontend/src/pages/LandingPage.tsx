@@ -3,6 +3,7 @@ import starSrc from "../assets/star.png";
 import logoBackSrc from "../assets/logo-back.png";
 import logoFrontSrc from "../assets/logo-front.png";
 import styles from "./LandingPage.module.css";
+import { useNavigate } from "react-router-dom";
 
 const CX = 866;
 const CY = 447;
@@ -30,11 +31,6 @@ interface RingPoint {
   x: number;
   y: number;
   depth: number;
-}
-
-interface LandingPageProps {
-  onLogin: () => void;
-  onRegister: () => void;
 }
 
 const rot = (TILT * Math.PI) / 180;
@@ -131,10 +127,8 @@ const setDisplay = (el: SVGElement | null, show: boolean) => {
   if (el) el.style.display = show ? "" : "none";
 };
 
-export default function LandingPage({
-  onLogin,
-  onRegister,
-}: LandingPageProps): ReactElement {
+export default function LandingPage(): ReactElement {
+  const navigate = useNavigate();
   const uid = useId().replace(/:/g, "");
   const glowId = `glow-${uid}`;
   const haloId = `halo-${uid}`;
@@ -290,17 +284,23 @@ export default function LandingPage({
         </div>
 
         <div className={styles.actions}>
-          <div className={styles.primaryButton} onClick={onLogin}>
+          <div
+            className={styles.primaryButton}
+            onClick={() => navigate("/login")}
+          >
             Войти
           </div>
-          <div className={styles.secondaryButton} onClick={onRegister}>
+          <div
+            className={styles.secondaryButton}
+            onClick={() => navigate("/register")}
+          >
             Зарегистрироваться
           </div>
         </div>
       </main>
 
       <footer className={styles.footer}>
-        © {new Date().getFullYear()} bidless.tech все права защищены святой
+        © {new Date().getFullYear()} bidless.tech Все права защищены святой
         водой
       </footer>
     </div>

@@ -124,6 +124,7 @@
   .mainMainChatContainer {
     padding: 10px;
     gap: 8px;
+    z-index: 10000;
   }
 
   .title {
