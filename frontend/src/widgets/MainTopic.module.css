@@ -20,7 +20,8 @@
 }
 
 .wrapperHeader > div:has(input) {
-  flex: 1; /* Search растягивается */
+  flex: 1;
+  box-sizing: border-box;
 }
 
 .wrapperContent {
@@ -51,6 +52,8 @@
     background-color 0.2s,
     transform 0.2s;
   min-height: 120px;
+  max-height: 180px;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -158,10 +161,24 @@
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    width: 100%;
   }
 
   .wrapperHeader > h1 {
     font-size: 1.35rem;
+    width: 100%;
+  }
+
+  .wrapperHeader > div:has(input) {
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .wrapperHeader > button,
+  .wrapperHeader > div:not(:has(input)) {
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .wrapperContent {
@@ -176,6 +193,7 @@
   .topicCard {
     padding: 10px;
     min-height: 110px;
+    max-height: 160px;
   }
 }
 
@@ -206,6 +224,7 @@
   .topicCard {
     padding: 10px;
     min-height: 100px;
+    max-height: 140px;
     border-radius: 6px;
   }
 

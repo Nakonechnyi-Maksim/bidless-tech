@@ -1,5 +1,6 @@
 .mainMainChatContainer {
   height: 86vh;
+  max-height: 86vh;
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -10,125 +11,18 @@
   box-sizing: border-box;
   gap: 12px;
   min-height: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 1.6rem;
-  flex-shrink: 0;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.onlineWrapper {
-  margin: 0;
-  color: #7fa89a;
-  font-size: 0.9rem;
-}
-.messages {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 2px solid var(--border-color, #16302a);
-  border-radius: 10px;
-  background-color: #06110e;
-  box-sizing: border-box;
-}
-
-.info {
-  color: #7fa89a;
-  text-align: center;
-  padding: 24px 0;
-}
-
-.error {
-  color: #ff6b6b;
-  text-align: center;
-  padding: 12px 0;
-}
-
-.message {
-  max-width: 70%;
-  padding: 8px 12px;
-  border-radius: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mine {
-  align-self: flex-end;
-  background-color: #3dff9a;
-  color: #000;
-}
-
-.other {
-  align-self: flex-start;
-  background-color: #e5e7eb;
-  color: #111827;
-}
-
-.messageMeta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-
-.author {
-  font-weight: 600;
-}
-
-.time {
-  font-variant-numeric: tabular-nums;
-}
-
-.messageText {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.composer {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-
-.composer > div {
-  flex: 1;
+  overflow: hidden;
 }
 
 @media (max-width: 768px) {
   .mainMainChatContainer {
     height: 100dvh;
+    max-height: 100dvh;
     padding: 12px;
     gap: 10px;
     border-radius: 0;
     border: none;
     border-left: 2px solid var(--border-color);
-  }
-
-  .messages {
-    padding: 10px;
-    gap: 6px;
-  }
-
-  .message {
-    max-width: 85%;
   }
 }
 
@@ -136,40 +30,5 @@
   .mainMainChatContainer {
     padding: 10px;
     gap: 8px;
-    z-index: 10000;
-  }
-
-  .title {
-    font-size: 1.3rem;
-  }
-
-  .messages {
-    padding: 8px;
-    gap: 6px;
-    border-radius: 6px;
-  }
-
-  .message {
-    max-width: 90%;
-    padding: 6px 10px;
-  }
-
-  .messageMeta {
-    font-size: 0.7rem;
-    gap: 8px;
-  }
-
-  .composer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .composer > div {
-    flex: none;
-  }
-
-  .composer > button {
-    width: 100%;
   }
 }

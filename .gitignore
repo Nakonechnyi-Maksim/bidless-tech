@@ -3,3 +3,4 @@ node_modules
 16*
 # 32x32
 dist
+storage/rustfs/

@@ -2,13 +2,19 @@ import { useEffect, useState, type ReactElement } from "react";
 import Button from "../shared/Button";
 import Input from "../shared/Input";
 import type { TopicTag } from "../interfaces/topics.int";
-import styles from "./CreateTopicModal.module.css";
+import styles from "./TopicModal.module.css";
 import MarkdownEditor from "./MarkdownEditor";
 
 const TAGS: TopicTag[] = ["Кокинг", "Игрульки", "Другое", "ИТ"];
 
-interface CreateTopicModalProps {
+interface TopicModalProps {
   open: boolean;
+  mode?: "create" | "edit";
+  initial?: {
+    theme: string;
+    content: string;
+    tag: TopicTag;
+  };
   onClose: () => void;
   onSubmit: (data: {
     theme: string;
@@ -17,26 +23,37 @@ interface CreateTopicModalProps {
   }) => Promise<boolean>;
 }
 
-export default function CreateTopicModal({
+export default function TopicModal({
   open,
+  mode = "create",
+  initial,
   onClose,
   onSubmit,
-}: CreateTopicModalProps): ReactElement | null {
+}: TopicModalProps): ReactElement | null {
   const [theme, setTheme] = useState("");
   const [content, setContent] = useState("");
   const [tag, setTag] = useState<TopicTag>("Другое");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isEdit = mode === "edit";
+
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+
+    if (isEdit && initial) {
+      setTheme(initial.theme);
+      setContent(initial.content ?? "");
+      setTag(initial.tag ?? "Другое");
+    } else {
       setTheme("");
       setContent("");
       setTag("Другое");
-      setError(null);
-      setLoading(false);
     }
-  }, [open]);
+
+    setError(null);
+    setLoading(false);
+  }, [open, isEdit, initial]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,7 +81,9 @@ export default function CreateTopicModal({
     if (ok) {
       onClose();
     } else {
-      setError("Не удалось создать топик");
+      setError(
+        isEdit ? "Не удалось сохранить топик" : "Не удалось создать топик",
+      );
     }
   };
 
@@ -72,7 +91,9 @@ export default function CreateTopicModal({
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Создать топик</h2>
+          <h2 className={styles.title}>
+            {isEdit ? "Редактировать топик" : "Создать топик"}
+          </h2>
           <div className={styles.close} onClick={onClose}>
             ×
           </div>
@@ -114,7 +135,15 @@ export default function CreateTopicModal({
             disabled={loading}
           />
           <Button
-            label={loading ? "Создание…" : "Создать"}
+            label={
+              loading
+                ? isEdit
+                  ? "Сохранение…"
+                  : "Создание…"
+                : isEdit
+                  ? "Сохранить"
+                  : "Создать"
+            }
             onClick={loading ? undefined : handleSubmit}
             disabled={loading || !theme.trim()}
           />

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import Button from "../shared/Button";
 import Search from "../shared/Search";
-import CreateTopicModal from "../widgets/CreateTopicModal";
+import TopicModal from "./TopicModal";
 import { useAuth } from "../stores/user.store";
 import { useTopics } from "../stores/topic.store";
 import type { TopicTag } from "../interfaces/topics.int";
@@ -109,7 +109,8 @@ export default function MainTopic({
                   </div>
                 )}
                 <div className={styles.topicMeta}>
-                  {t.authorLogin} · {new Date(t.createdAt).toLocaleDateString()}
+                  Автор: {t.authorLogin} ·{" "}
+                  {new Date(t.createdAt).toLocaleDateString()}
                 </div>
               </div>
             ))}
@@ -117,7 +118,7 @@ export default function MainTopic({
         )}
       </div>
 
-      <CreateTopicModal
+      <TopicModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSubmit={handleCreate}

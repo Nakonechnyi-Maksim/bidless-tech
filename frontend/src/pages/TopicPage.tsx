@@ -1,17 +1,19 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import Button from "../shared/Button";
-import Input from "../shared/Input";
+import Title from "../shared/Title";
+import MessageText from "../widgets/MessageText/MessageText";
+import TopicModal from "../widgets/TopicModal";
+import Chat from "../widgets/Chat/Chat";
 import { useAuth } from "../stores/user.store";
 import {
   useTopicStore,
   useTopicMessages,
   useTopics,
 } from "../stores/topic.store";
-import MessageText from "../widgets/MessageText/MessageText";
 import { chatSocket, connectChatSocket } from "../socket/socket";
 import type { Message } from "../interfaces/messages.int";
-import { useParams, useNavigate } from "react-router-dom";
-import Title from "../shared/Title";
+import type { TopicTag } from "../interfaces/topics.int";
 import styles from "./TopicPage.module.css";
 
 export default function TopicPage(): ReactElement {
@@ -21,7 +23,7 @@ export default function TopicPage(): ReactElement {
   const navigate = useNavigate();
 
   const topic = useTopicStore((s) => s.items.find((t) => t.id === topicId));
-  const { fetchById } = useTopics();
+  const { fetchById, update, remove } = useTopics();
 
   const {
     messages,
@@ -29,11 +31,14 @@ export default function TopicPage(): ReactElement {
     messagesError,
     fetchMessages,
     createMessage,
+    updateMessage,
+    removeMessage,
   } = useTopicMessages(topicId);
 
-  const [content, setContent] = useState("");
-  const [sending, setSending] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!topic) fetchById(topicId);
@@ -42,6 +47,7 @@ export default function TopicPage(): ReactElement {
   useEffect(() => {
     fetchMessages(topicId);
   }, [topicId, fetchMessages]);
+
   useEffect(() => {
     let active = true;
 
@@ -82,9 +88,7 @@ export default function TopicPage(): ReactElement {
         );
       })
       .catch((error) => {
-        if (active) {
-          console.error("Socket connection error:", error);
-        }
+        if (active) console.error("Socket connection error:", error);
       });
 
     return () => {
@@ -100,32 +104,64 @@ export default function TopicPage(): ReactElement {
     };
   }, [topicId]);
 
-  useEffect(() => {
-    const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length]);
+  const canManage =
+    !!current &&
+    !!topic &&
+    (current.role === "admin" ||
+      current.role === "moderator" ||
+      current.login === topic.authorLogin);
 
-  const handleSend = async () => {
-    const text = content.trim();
-    if (!text || !current) return;
+  const handleUpdateMessage = async (
+    id: number,
+    content: string,
+  ): Promise<boolean> => {
+    const updated = await updateMessage(topicId, id, content);
+    return Boolean(updated);
+  };
 
-    setSending(true);
+  const handleRemoveMessage = async (id: number): Promise<boolean> => {
+    return removeMessage(topicId, id);
+  };
+
+  const handleUpdateTopic = async (data: {
+    theme: string;
+    content: string;
+    tag: TopicTag;
+  }): Promise<boolean> => {
+    const updated = await update(topicId, {
+      theme: data.theme,
+      content: data.content,
+      tag: data.tag,
+    });
+    return Boolean(updated);
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    const ok = await remove(topicId);
+    setDeleting(false);
+
+    if (ok) {
+      navigate("/main");
+    } else {
+      setDeleteError("Не удалось удалить топик");
+    }
+  };
+
+  const handleSendMessage = async (text: string): Promise<boolean> => {
+    if (!current) return false;
     const msg = await createMessage(topicId, {
       content: text,
       authorLogin: current.login,
     });
-    setSending(false);
-
-    if (msg) setContent("");
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleSend();
+    return Boolean(msg);
   };
 
   return (
     <div className={styles.root}>
       <Title title={topic?.theme ?? ""} />
+
       <div className={styles.header}>
         <div className={styles.back} onClick={() => navigate("/main")}>
           ← Назад
@@ -135,67 +171,95 @@ export default function TopicPage(): ReactElement {
         </h1>
         {topic && (
           <div className={styles.meta}>
-            {topic.authorLogin} ·{" "}
+            {`Автор: ${topic.authorLogin}`} ·{" "}
             {new Date(topic.createdAt).toLocaleDateString()}
+            {topic.tag && ` · ${topic.tag}`}
+          </div>
+        )}
+
+        {canManage && (
+          <div className={styles.topicActions}>
+            <Button label="Редактировать" onClick={() => setEditOpen(true)} />
+            <Button
+              variant="secondary"
+              label="Удалить"
+              onClick={() => setConfirmDelete(true)}
+            />
           </div>
         )}
       </div>
+
       {topic?.content && (
         <div className={styles.topicContent}>
           <MessageText text={topic.content} />
         </div>
       )}
-      <div className={styles.commentSectionWrapper}>
-        <p>Комментарии</p>
-        <div className={styles.messages} ref={listRef}>
-          {messagesLoading && <div className={styles.info}>Загрузка…</div>}
 
-          {!messagesLoading && !messagesError && messages.length === 0 && (
-            <div className={styles.info}>Пока сообщений нет</div>
-          )}
+      <Chat
+        title="Комментарии"
+        messages={messages}
+        loading={messagesLoading}
+        error={messagesError}
+        currentLogin={current?.login}
+        onSend={handleSendMessage}
+        onUpdate={handleUpdateMessage}
+        onRemove={handleRemoveMessage}
+        allowActions
+      />
 
-          {messages.map((m) => {
-            const mine = current?.login === m.authorLogin;
-            return (
+      <TopicModal
+        open={editOpen}
+        mode="edit"
+        initial={
+          topic
+            ? {
+                theme: topic.theme,
+                content: topic.content ?? "",
+                tag: topic.tag ?? "Другое",
+              }
+            : undefined
+        }
+        onClose={() => setEditOpen(false)}
+        onSubmit={handleUpdateTopic}
+      />
+
+      {confirmDelete && (
+        <div className={styles.overlay} onClick={() => setConfirmDelete(false)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h2 className={styles.modalTitle}>Удалить топик?</h2>
               <div
-                key={m.id}
-                className={`${styles.message} ${mine ? styles.mine : styles.other}`}
+                className={styles.close}
+                onClick={() => setConfirmDelete(false)}
               >
-                <div className={styles.messageMeta}>
-                  <span className={styles.author}>
-                    {mine ? "Вы" : m.authorLogin}
-                  </span>
-                  <span className={styles.time}>
-                    {new Date(m.createdAt).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </div>
-
-                <div className={styles.messageText}>
-                  <MessageText text={m.content} />
-                </div>
+                ×
               </div>
-            );
-          })}
-          {messagesError && <div className={styles.error}>{messagesError}</div>}
+            </div>
+
+            <div className={styles.modalBody}>
+              <p className={styles.confirmText}>
+                Топик «{topic?.theme}» и все его комментарии будут удалены. Это
+                действие нельзя отменить.
+              </p>
+              {deleteError && <div className={styles.error}>{deleteError}</div>}
+            </div>
+
+            <div className={styles.modalFooter}>
+              <Button
+                variant="secondary"
+                label="Отмена"
+                onClick={deleting ? undefined : () => setConfirmDelete(false)}
+                disabled={deleting}
+              />
+              <Button
+                label={deleting ? "Удаление…" : "Удалить"}
+                onClick={deleting ? undefined : handleDelete}
+                disabled={deleting}
+              />
+            </div>
+          </div>
         </div>
-        <div className={styles.composer}>
-          <Input
-            placeholder="Сообщение…"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={handleKeyDown}
-            withEmoji
-          />
-          <Button
-            label={sending ? "…" : "Отправить"}
-            onClick={sending ? undefined : handleSend}
-            disabled={sending || !content.trim()}
-          />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

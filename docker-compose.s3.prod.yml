@@ -1,0 +1,27 @@
+
+services:
+  minio:
+    image: quay.io/minio/aistor/minio:latest
+    container_name: bidless-minio
+    restart: unless-stopped
+
+    command: server /mnt/data --console-address ":9001" --license /minio.license
+
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+
+    volumes:
+      - ./data:/mnt/data
+      - ./minio.license:/minio.license:ro
+
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+
+    networks:
+      - minio-network
+
+networks:
+  minio-network:
+    driver: bridge

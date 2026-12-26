@@ -18,6 +18,13 @@ interface TopicStore {
   messagesLoading: boolean;
   messagesError: string | null;
 
+  updateMessage: (
+    topicId: number,
+    id: number,
+    content: string,
+  ) => Promise<Message | null>;
+  removeMessage: (topicId: number, id: number) => Promise<boolean>;
+
   upsertTopicMessage: (topicId: number, message: Message) => void;
   updateTopicMessage: (topicId: number, message: Message) => void;
   removeTopicMessage: (topicId: number, messageId: number) => void;
@@ -86,6 +93,34 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
         [topicId]: current.filter((m) => m.id !== messageId),
       },
     });
+  },
+
+  async updateMessage(topicId, id, content) {
+    set({ messagesError: null });
+    try {
+      const updated = await emitWithAck<Message>("message:update", {
+        id,
+        content: content.trim(),
+      });
+
+      get().updateTopicMessage(topicId, updated);
+      return updated;
+    } catch (e) {
+      set({ messagesError: (e as Error).message });
+      return null;
+    }
+  },
+
+  async removeMessage(topicId, id) {
+    set({ messagesError: null });
+    try {
+      await emitWithAck<{ id: number }>("message:delete", { id });
+      get().removeTopicMessage(topicId, id);
+      return true;
+    } catch (e) {
+      set({ messagesError: (e as Error).message });
+      return false;
+    }
   },
 
   async fetchAll() {
@@ -234,6 +269,8 @@ export const useTopicMessages = (topicId: number) => {
   const messagesError = useTopicStore((s) => s.messagesError);
   const fetchMessages = useTopicStore((s) => s.fetchMessages);
   const createMessage = useTopicStore((s) => s.createMessage);
+  const updateMessage = useTopicStore((s) => s.updateMessage);
+  const removeMessage = useTopicStore((s) => s.removeMessage);
 
   return {
     messages,
@@ -241,5 +278,7 @@ export const useTopicMessages = (topicId: number) => {
     messagesError,
     fetchMessages,
     createMessage,
+    updateMessage,
+    removeMessage,
   };
 };

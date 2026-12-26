@@ -167,7 +167,7 @@ export function initSockets(io: Server) {
 
     broadcastOnline(io);
 
-    console.log(`Socket connected: ${user.login}`);
+    // console.log(`Socket connected: ${user.login}`);
 
     // Общий чат
     socket.on("chat:join", () => {
@@ -377,7 +377,7 @@ export function initSockets(io: Server) {
 
       broadcastOnline(io);
 
-      console.log(`Socket disconnected: ${user.login}`);
+      // console.log(`Socket disconnected: ${user.login}`);
     });
   });
 }

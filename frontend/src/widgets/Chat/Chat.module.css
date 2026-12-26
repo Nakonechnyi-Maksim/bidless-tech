@@ -1,0 +1,288 @@
+.chatContainer {
+  height: 86vh;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 12px;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.onlineWrapper {
+  margin: 0;
+  color: #7fa89a;
+  font-size: 0.9rem;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--border-color, #16302a);
+  border-radius: 10px;
+  background-color: #06110e;
+  box-sizing: border-box;
+}
+
+.info {
+  color: #7fa89a;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.error {
+  color: #ff6b6b;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.message {
+  position: relative;
+  max-width: 70%;
+  padding: 8px 12px;
+  padding-right: 28px;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mine {
+  align-self: flex-end;
+  background-color: #3dff9a;
+  color: #000;
+}
+
+.other {
+  align-self: flex-start;
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.messageMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.author {
+  font-weight: 600;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.messageText {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.composer > div {
+  flex: 1;
+}
+
+/* Кнопка «⋯» на сообщении */
+.msgMenuButton {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.5);
+  user-select: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.msgMenuButton:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.other .msgMenuButton {
+  color: #7fa89a;
+}
+
+.other .msgMenuButton:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Контекстное меню */
+.contextMenu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 160px;
+  background-color: #0b1210;
+  border: 2px solid var(--border-color, #456055);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+.contextItem {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: #d9f5e8;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+  user-select: none;
+}
+
+.contextItem:hover {
+  background-color: rgba(61, 255, 154, 0.12);
+  color: #3dff9a;
+}
+
+/* Плашка редактирования */
+.editBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 6px 12px;
+  background-color: rgba(61, 255, 154, 0.08);
+  border: 1px solid var(--border-color, #456055);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #7fa89a;
+  box-sizing: border-box;
+}
+
+.editCancel {
+  color: #3dff9a;
+  cursor: pointer;
+  text-decoration: underline;
+  user-select: none;
+}
+
+.editCancel:hover {
+  opacity: 0.8;
+}
+
+.editing {
+  outline: 2px solid #3dff9a;
+  outline-offset: 2px;
+}
+
+/* Скрываем «⋯» на десктопе до наведения */
+@media (hover: hover) {
+  .msgMenuButton {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .message:hover .msgMenuButton {
+    opacity: 1;
+  }
+}
+
+/* -------- Мобильные -------- */
+@media (max-width: 768px) {
+  .mainMainChatContainer {
+    height: 100dvh;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 0;
+    border: none;
+    border-left: 2px solid var(--border-color);
+  }
+
+  .messages {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .message {
+    max-width: 85%;
+  }
+}
+
+@media (max-width: 480px) {
+  .mainMainChatContainer {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 1.3rem;
+  }
+
+  .messages {
+    padding: 8px;
+    gap: 6px;
+    border-radius: 6px;
+  }
+
+  .message {
+    max-width: 90%;
+    padding: 6px 10px;
+    padding-right: 26px;
+  }
+
+  .messageMeta {
+    font-size: 0.7rem;
+    gap: 8px;
+  }
+
+  .composer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .composer > div {
+    flex: none;
+  }
+
+  .composer > button {
+    width: 100%;
+  }
+
+  .contextMenu {
+    min-width: 140px;
+  }
+
+  .contextItem {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+}
