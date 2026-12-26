@@ -2,7 +2,6 @@ import { MdEditor, type ToolbarNames } from "md-editor-rt";
 import "md-editor-rt/lib/style.css";
 import type { ReactElement } from "react";
 import styles from "./MarkdownEditor.module.css";
-import axios from "axios";
 
 interface MarkdownEditorProps {
   value: string;
