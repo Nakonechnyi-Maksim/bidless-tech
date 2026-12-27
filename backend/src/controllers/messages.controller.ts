@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { messageService } from "../services/messages.service";
 import { topicRepo } from "../repositories/topics.repository";
+import { messageValidations } from "../validations/messages.validation";
 import type { NewMessage } from "../db/schema";
 
 export const messageController = {
@@ -49,7 +50,15 @@ export const messageController = {
           .json({ message: "content и authorLogin обязательны" });
       }
 
-      const msg = await messageService.create(body as NewMessage);
+      const validationError = messageValidations(body);
+      if (validationError) {
+        return res.status(400).json({ message: validationError.message });
+      }
+
+      const msg = await messageService.create({
+        ...body,
+        content: body.content.trim(),
+      } as NewMessage);
       res.status(201).json(msg);
     } catch (e) {
       next(e);
@@ -70,13 +79,18 @@ export const messageController = {
           .json({ message: "content и authorLogin обязательны" });
       }
 
+      const validationError = messageValidations(body);
+      if (validationError) {
+        return res.status(400).json({ message: validationError.message });
+      }
+
       const topic = await topicRepo.findById(topicId);
       if (!topic) {
         return res.status(404).json({ message: "Топик не найден" });
       }
 
       const msg = await messageService.createForTopic(topicId, {
-        content: body.content,
+        content: body.content.trim(),
         authorLogin: body.authorLogin,
       });
       res.status(201).json(msg);
@@ -92,10 +106,19 @@ export const messageController = {
         return res.status(400).json({ message: "Некорректный id" });
       }
 
-      const msg = await messageService.update(
-        id,
-        req.body as Partial<NewMessage>,
-      );
+      const body = req.body as Partial<NewMessage>;
+
+      if (body.content !== undefined) {
+        const validationError = messageValidations({ content: body.content });
+        if (validationError) {
+          return res.status(400).json({ message: validationError.message });
+        }
+      }
+
+      const msg = await messageService.update(id, {
+        ...body,
+        content: body.content?.trim(),
+      });
       if (!msg) {
         return res.status(404).json({ message: "Сообщение не найдено" });
       }

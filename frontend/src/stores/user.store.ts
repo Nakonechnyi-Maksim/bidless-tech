@@ -65,7 +65,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
   async create(payload) {
     set({ authError: null });
     try {
-      const user = await usersApi.create(payload);
+      const user = await authApi.create(payload);
       set({ items: [user, ...get().items] });
       return user;
     } catch (e) {

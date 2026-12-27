@@ -7,12 +7,23 @@ import type {
   ListMessagesParams,
 } from "../interfaces/index";
 
+export interface HistoryResponse {
+  messages: Message[];
+  hasMore: boolean;
+  beforeId: number | null;
+}
+
 interface MessageStore {
   items: Message[];
   loading: boolean;
   error: string | null;
+  hasMore: boolean;
 
   fetchAll: (params?: ListMessagesParams) => Promise<void>;
+  fetchHistory: (payload?: {
+    beforeId?: number | null;
+    limit?: number;
+  }) => Promise<HistoryResponse>;
   fetchById: (id: number) => Promise<Message | null>;
   create: (payload: CreateMessagePayload) => Promise<Message | null>;
   update: (
@@ -33,6 +44,7 @@ export const useMessageStore = create<MessageStore>((set, get) => ({
   items: [],
   loading: false,
   error: null,
+  hasMore: true,
 
   async fetchAll(params) {
     set({ loading: true, error: null });
@@ -45,6 +57,37 @@ export const useMessageStore = create<MessageStore>((set, get) => ({
         error: (e as ApiError).message,
         loading: false,
       });
+    }
+  },
+
+  async fetchHistory(payload) {
+    set({ error: null });
+
+    try {
+      const res = await emitWithAck<HistoryResponse>("messages:history", {
+        topicId: null,
+        beforeId: payload?.beforeId ?? null,
+        limit: payload?.limit,
+      });
+
+      if (!payload?.beforeId) {
+        // первая страница — заменяем items
+        set({ items: res.messages, hasMore: res.hasMore });
+      } else {
+        // догрузка — добавляем старые без дублей
+        const existing = get().items;
+        const ids = new Set(existing.map((m) => m.id));
+        const fresh = res.messages.filter((m) => !ids.has(m.id));
+        set({
+          items: [...fresh, ...existing].sort((a, b) => a.id - b.id),
+          hasMore: res.hasMore,
+        });
+      }
+
+      return res;
+    } catch (e) {
+      set({ error: (e as Error).message });
+      return { messages: [], hasMore: false, beforeId: null };
     }
   },
 
@@ -143,7 +186,7 @@ export const useMessageStore = create<MessageStore>((set, get) => ({
   },
 
   reset() {
-    set({ items: [], loading: false, error: null });
+    set({ items: [], loading: false, error: null, hasMore: true });
   },
 }));
 
@@ -152,7 +195,9 @@ export const useMessages = () => {
     items,
     loading,
     error,
+    hasMore,
     fetchAll,
+    fetchHistory,
     create,
     update,
     remove,
@@ -163,7 +208,9 @@ export const useMessages = () => {
     items,
     loading,
     error,
+    hasMore,
     fetchAll,
+    fetchHistory,
     create,
     update,
     remove,

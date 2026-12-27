@@ -15,9 +15,6 @@ export const usersApi = {
 
   getById: (id: number) => api.get<User>(`/users/${id}`).then((r) => r.data),
 
-  create: (payload: CreateUserPayload) =>
-    api.post<User>("/users", payload).then((r) => r.data),
-
   update: (id: number, payload: Partial<CreateUserPayload>) =>
     api.patch<User>(`/users/${id}`, payload).then((r) => r.data),
 

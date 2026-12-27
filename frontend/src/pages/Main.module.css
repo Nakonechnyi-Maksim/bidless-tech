@@ -1,5 +1,5 @@
 .mainMainContainer {
-  /* height: 60vh; */
+  height: 89vh;
   display: grid;
   grid-template-columns: 6fr 3fr;
   gap: 6px;

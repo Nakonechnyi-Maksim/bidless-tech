@@ -5,6 +5,9 @@
   border: 2px solid var(--border-color);
   border-radius: 10px;
   gap: 12px;
+  flex: 1; /* ← занимает всё доступное место в родителе */
+  min-height: 0; /* ← важно для вложенного скролла */
+  box-sizing: border-box;
 }
 
 .wrapperHeader {
@@ -12,6 +15,7 @@
   flex-direction: row;
   gap: 15px;
   align-items: center;
+  flex-shrink: 0; /* ← шапка не сжимается */
 }
 
 .wrapperHeader > h1 {
@@ -25,13 +29,13 @@
 }
 
 .wrapperContent {
+  flex: 1; /* ← растягивается на оставшуюся высоту */
+  min-height: 0; /* ← ключ для overflow внутри flex */
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  max-height: 500px;
   overflow: auto;
+  /* max-height: 500px;  ← убрать */
 }
-
 .topicsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

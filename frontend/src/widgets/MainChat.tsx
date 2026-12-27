@@ -8,13 +8,13 @@ import type { Message } from "../interfaces/messages.int";
 
 export default function MainChat(): ReactElement {
   const { current } = useAuth();
-  const { items, loading, error, fetchAll, create, update, remove } =
+  const { items, loading, error, fetchHistory, create, update, remove } =
     useMessages();
   const { online, setOnline } = usePresence();
 
   useEffect(() => {
-    fetchAll({ fromTopic: false });
-  }, [fetchAll]);
+    fetchHistory({ limit: 10 });
+  }, [fetchHistory]);
 
   useEffect(() => {
     let active = true;
@@ -73,9 +73,18 @@ export default function MainChat(): ReactElement {
     return remove(id);
   };
 
+  const handleLoadHistory = async ({
+    beforeId,
+  }: {
+    beforeId?: number | null;
+  }) => {
+    return fetchHistory({ beforeId: beforeId ?? null, limit: 40 });
+  };
+
   return (
     <Chat
       title="Курилка"
+      chatKey="free"
       online={online}
       messages={items}
       loading={loading}
@@ -84,6 +93,8 @@ export default function MainChat(): ReactElement {
       onSend={handleSend}
       onUpdate={handleUpdate}
       onRemove={handleRemove}
+      onLoadHistory={handleLoadHistory}
+      hasMore
     />
   );
 }

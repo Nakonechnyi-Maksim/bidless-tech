@@ -23,6 +23,7 @@ const TOOLBARS: ToolbarNames[] = [
   "table",
   "mermaid",
   "preview",
+  "pageFullscreen",
   "fullscreen",
 ];
 
@@ -55,6 +56,7 @@ export default function MarkdownEditor({
   return (
     <div className={styles.root}>
       <MdEditor
+        pageFullscreen={true}
         value={value}
         onChange={onChange}
         onUploadImg={onUploadImg}

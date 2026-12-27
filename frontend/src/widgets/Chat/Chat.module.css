@@ -1,5 +1,5 @@
 .chatContainer {
-  height: 86vh;
+  /* height: 86vh; */
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -201,6 +201,122 @@
 .editing {
   outline: 2px solid #3dff9a;
   outline-offset: 2px;
+}
+/* Контейнер комментариев */
+.commentsContainer {
+  height: auto;
+  max-height: none;
+  padding: 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  gap: 8px;
+}
+
+.commentsContainer .header {
+  justify-content: flex-start;
+}
+
+.commentsContainer .title {
+  font-size: 1.2rem;
+}
+
+/* Список комментариев */
+.commentsMessages {
+  max-height: 400px;
+  padding: 10px;
+  gap: 6px;
+  background-color: #06110e;
+}
+
+/* Сообщение в режиме комментария */
+.commentMessage {
+  max-width: 85%;
+  padding: 6px 10px;
+  padding-right: 24px;
+  border-radius: 6px;
+}
+
+.commentMessage .messageMeta {
+  font-size: 0.7rem;
+  gap: 8px;
+}
+
+.commentMessage .messageText {
+  font-size: 0.9rem;
+}
+/* Сообщение в режиме комментария — плоский список слева */
+.commentMessage {
+  align-self: stretch;
+  max-width: 100%;
+  width: 100%;
+  padding: 8px 0;
+  padding-right: 24px;
+  border-radius: 0;
+  background-color: transparent;
+  color: #d9f5e8;
+  border-bottom: 1px solid var(--border-color, #16302a);
+}
+
+.commentMessage:last-child {
+  border-bottom: none;
+}
+
+.commentMessage .messageMeta {
+  font-size: 0.75rem;
+  gap: 8px;
+  opacity: 0.8;
+  justify-content: flex-start;
+}
+
+.commentMessage .author {
+  color: #3dff9a;
+  font-weight: 600;
+}
+
+.commentMessage .time {
+  color: #7fa89a;
+}
+
+.commentMessage .messageText {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #d9f5e8;
+}
+
+.commentMessage .msgMenuButton {
+  top: 6px;
+  right: 4px;
+  color: #7fa89a;
+}
+
+.commentMessage .msgMenuButton:hover {
+  background-color: rgba(61, 255, 154, 0.12);
+  color: #3dff9a;
+}
+
+.ownComment {
+  background-color: rgba(61, 255, 154, 0.06);
+  border-left: 3px solid #3dff9a;
+  padding-left: 10px;
+}
+
+.ownComment .author {
+  color: #3dff9a;
+}
+
+/* На мобильных комментарии компактнее */
+@media (max-width: 480px) {
+  .commentsMessages {
+    max-height: 50vh;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .commentMessage {
+    max-width: 92%;
+    padding: 6px 8px;
+    padding-right: 22px;
+  }
 }
 
 /* Скрываем «⋯» на десктопе до наведения */

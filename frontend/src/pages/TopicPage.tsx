@@ -11,7 +11,11 @@ import {
   useTopicMessages,
   useTopics,
 } from "../stores/topic.store";
-import { chatSocket, connectChatSocket } from "../socket/socket";
+import {
+  chatSocket,
+  connectChatSocket,
+  requestHistory,
+} from "../socket/socket";
 import type { Message } from "../interfaces/messages.int";
 import type { TopicTag } from "../interfaces/topics.int";
 import styles from "./TopicPage.module.css";
@@ -29,7 +33,7 @@ export default function TopicPage(): ReactElement {
     messages,
     messagesLoading,
     messagesError,
-    fetchMessages,
+    fetchHistory,
     createMessage,
     updateMessage,
     removeMessage,
@@ -40,14 +44,17 @@ export default function TopicPage(): ReactElement {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [hasMore, setHasMore] = useState(true);
+
   useEffect(() => {
     if (!topic) fetchById(topicId);
   }, [topic, topicId, fetchById]);
 
   useEffect(() => {
-    fetchMessages(topicId);
-  }, [topicId, fetchMessages]);
+    fetchHistory(topicId, { limit: 40 });
+  }, [topicId, fetchHistory]);
 
+  // Сокет-подписки на сообщения топика
   useEffect(() => {
     let active = true;
 
@@ -158,6 +165,14 @@ export default function TopicPage(): ReactElement {
     return Boolean(msg);
   };
 
+  const handleLoadHistory = async ({
+    beforeId,
+  }: {
+    beforeId?: number | null;
+  }) => {
+    return fetchHistory(topicId, { beforeId: beforeId ?? null, limit: 40 });
+  };
+
   return (
     <div className={styles.root}>
       <Title title={topic?.theme ?? ""} />
@@ -197,6 +212,8 @@ export default function TopicPage(): ReactElement {
 
       <Chat
         title="Комментарии"
+        variant="comments"
+        chatKey={topicId}
         messages={messages}
         loading={messagesLoading}
         error={messagesError}
@@ -204,6 +221,8 @@ export default function TopicPage(): ReactElement {
         onSend={handleSendMessage}
         onUpdate={handleUpdateMessage}
         onRemove={handleRemoveMessage}
+        onLoadHistory={handleLoadHistory}
+        hasMore={hasMore}
         allowActions
       />
 

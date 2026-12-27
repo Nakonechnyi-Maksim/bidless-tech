@@ -1,7 +1,14 @@
-import { useRef, useEffect, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useRef,
+  useEffect,
+  useState,
+  useMemo,
+  type ReactElement,
+} from "react";
 import Button from "../../shared/Button";
 import Input from "../../shared/Input";
-import MessageText from "../MessageText/MessageText";
+import MessageItem from "./MessageItem";
 import type { Message } from "../../interfaces/messages.int";
 import styles from "./Chat.module.css";
 
@@ -15,7 +22,15 @@ interface ChatProps {
   onSend: (text: string) => Promise<boolean>;
   onUpdate?: (id: number, content: string) => Promise<boolean>;
   onRemove?: (id: number) => Promise<boolean>;
+  onLoadHistory?: (payload: { beforeId?: number | null }) => Promise<{
+    messages: Message[];
+    hasMore: boolean;
+    beforeId: number | null;
+  }>;
+  hasMore?: boolean;
   allowActions?: boolean;
+  chatKey?: string | number;
+  variant?: "chat" | "comments";
 }
 
 const MENU_WIDTH = 180;
@@ -31,8 +46,14 @@ export default function Chat({
   onSend,
   onUpdate,
   onRemove,
+  onLoadHistory,
+  hasMore: hasMoreProp = true,
   allowActions = true,
+  chatKey = "free",
+  variant = "chat",
 }: ChatProps): ReactElement {
+  const isComments = variant === "comments";
+
   const [content, setContent] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -46,13 +67,47 @@ export default function Chat({
     message: Message;
   } | null>(null);
 
+  const [visibleError, setVisibleError] = useState<string | null>(null);
+
+  const [olderMessages, setOlderMessages] = useState<Message[]>([]);
+  const [hasMore, setHasMore] = useState(hasMoreProp);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    setOlderMessages([]);
+    setHasMore(hasMoreProp);
+  }, [chatKey, hasMoreProp]);
+
+  const allMessages = useMemo(() => {
+    const ids = new Set(messages.map((m) => m.id));
+    const older = olderMessages.filter((m) => !ids.has(m.id));
+    return [...older, ...messages].sort((a, b) => a.id - b.id);
+  }, [messages, olderMessages]);
+
+  useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+    if (nearBottom) {
+      requestAnimationFrame(() => {
+        el.scrollTop = el.scrollHeight;
+      });
+    }
   }, [messages.length]);
+
+  const didInitialScroll = useRef(false);
+  useEffect(() => {
+    if (didInitialScroll.current) return;
+    if (allMessages.length === 0) return;
+    const el = listRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+      didInitialScroll.current = true;
+    }
+  }, [allMessages.length]);
 
   useEffect(() => {
     if (!ctxMenu) return;
@@ -67,6 +122,13 @@ export default function Chat({
       document.removeEventListener("keydown", onKey);
     };
   }, [ctxMenu]);
+
+  useEffect(() => {
+    if (!error) return;
+    setVisibleError(error);
+    const t = setTimeout(() => setVisibleError(null), 5000);
+    return () => clearTimeout(t);
+  }, [error]);
 
   const handleSend = async () => {
     const text = content.trim();
@@ -117,7 +179,7 @@ export default function Chat({
     setCtxMenu(null);
   };
 
-  const openMenuFromButton = (e: React.MouseEvent, m: Message) => {
+  const openMenuFromButton = useCallback((e: React.MouseEvent, m: Message) => {
     e.stopPropagation();
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     let x = rect.left;
@@ -127,65 +189,107 @@ export default function Chat({
     if (y + MENU_HEIGHT + 8 > window.innerHeight)
       y = rect.top - MENU_HEIGHT - 4;
     setCtxMenu({ x, y, message: m });
+  }, []);
+
+  const loadMore = useCallback(async () => {
+    if (!onLoadHistory || loadingHistory || !hasMore) return;
+    const oldest = allMessages[0];
+    if (!oldest) return;
+
+    const el = listRef.current;
+    const prevScrollHeight = el?.scrollHeight ?? 0;
+    const prevScrollTop = el?.scrollTop ?? 0;
+
+    setLoadingHistory(true);
+    try {
+      const res = await onLoadHistory({ beforeId: oldest.id });
+      if (res.messages.length > 0) {
+        setOlderMessages((prev) => {
+          const ids = new Set(prev.map((m) => m.id));
+          const fresh = res.messages.filter((m) => !ids.has(m.id));
+          return [...fresh, ...prev];
+        });
+      }
+      setHasMore(res.hasMore);
+
+      requestAnimationFrame(() => {
+        if (el) {
+          const newScrollHeight = el.scrollHeight;
+          el.scrollTop = prevScrollTop + (newScrollHeight - prevScrollHeight);
+        }
+      });
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, [onLoadHistory, loadingHistory, hasMore, allMessages]);
+
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (!el || !hasMore || loadingHistory) return;
+    if (el.scrollTop < 50) loadMore();
   };
 
+  const messagesList = useMemo(
+    () =>
+      allMessages.map((m) => {
+        const mine = currentLogin === m.authorLogin;
+        const isEditing = editingId === m.id;
+        const canManage = allowActions && mine;
+        return (
+          <MessageItem
+            key={m.id}
+            message={m}
+            mine={mine}
+            isEditing={isEditing}
+            canManage={canManage}
+            onMenu={openMenuFromButton}
+            compact={isComments}
+          />
+        );
+      }),
+    [
+      allMessages,
+      currentLogin,
+      editingId,
+      allowActions,
+      openMenuFromButton,
+      isComments,
+    ],
+  );
+
   return (
-    <div className={styles.chatContainer}>
+    <div
+      className={`${styles.chatContainer} ${isComments ? styles.commentsContainer : ""}`}
+    >
       <div className={styles.header}>
         <h1 className={styles.title}>{title}</h1>
-        {typeof online === "number" && (
+        {!isComments && typeof online === "number" && (
           <p className={styles.onlineWrapper}>Онлайн: {online}</p>
         )}
       </div>
 
-      <div className={styles.messages} ref={listRef}>
-        {loading && <div className={styles.info}>Загрузка…</div>}
-
-        {!loading && !error && messages.length === 0 && (
-          <div className={styles.info}>Пока сообщений нет</div>
+      <div
+        className={`${styles.messages} ${isComments ? styles.commentsMessages : ""}`}
+        ref={listRef}
+        onScroll={handleScroll}
+      >
+        {hasMore && onLoadHistory && (
+          <div className={styles.loadMore} onClick={loadMore}>
+            {loadingHistory ? "Загрузка…" : ""}
+          </div>
         )}
 
-        {messages.map((m) => {
-          const mine = currentLogin === m.authorLogin;
-          const isEditing = editingId === m.id;
-          const canManage = allowActions && mine;
+        {loading && <div className={styles.info}>Загрузка…</div>}
 
-          return (
-            <div
-              key={m.id}
-              className={`${styles.message} ${mine ? styles.mine : styles.other} ${
-                isEditing ? styles.editing : ""
-              }`}
-            >
-              {canManage && (
-                <div
-                  className={styles.msgMenuButton}
-                  onClick={(e) => openMenuFromButton(e, m)}
-                  title="Действия"
-                >
-                  ⋯
-                </div>
-              )}
+        {!loading && !error && allMessages.length === 0 && (
+          <div className={styles.info}>
+            {isComments ? "Пока комментариев нет" : "Пока сообщений нет"}
+          </div>
+        )}
 
-              <div className={styles.messageMeta}>
-                <span className={styles.author}>
-                  {mine ? "Вы" : m.authorLogin}
-                </span>
-                <span className={styles.time}>
-                  {new Date(m.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
-              <div className={styles.messageText}>
-                <MessageText text={m.content} />
-              </div>
-            </div>
-          );
-        })}
+        {messagesList}
 
-        {error && <div className={styles.error}>{error}</div>}
+        {visibleError && <div className={styles.error}>{visibleError}</div>}
       </div>
 
       {editingId !== null && (
@@ -200,7 +304,13 @@ export default function Chat({
       <div className={styles.composer}>
         <Input
           ref={inputRef}
-          placeholder={editingId !== null ? "Редактирование…" : "Сообщение…"}
+          placeholder={
+            editingId !== null
+              ? "Редактирование…"
+              : isComments
+                ? "Комментарий…"
+                : "Сообщение…"
+          }
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -216,7 +326,9 @@ export default function Chat({
                 : "Сохранить"
               : sending
                 ? "…"
-                : "Отправить"
+                : isComments
+                  ? "Комментировать"
+                  : "Отправить"
           }
           onClick={sending || savingEdit ? undefined : handleSend}
           disabled={sending || savingEdit || !content.trim()}

@@ -1,8 +1,23 @@
 import { io, type Socket } from "socket.io-client";
+import { type Message } from "../interfaces/messages.int";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "/api";
 
 const SOCKET_URL = API_URL.replace(/\/api\/?$/, "");
+
+export interface HistoryResponse {
+  messages: Message[];
+  hasMore: boolean;
+  beforeId: number | null;
+}
+
+export async function requestHistory(payload: {
+  topicId?: number | null;
+  beforeId?: number | null;
+  limit?: number;
+}): Promise<HistoryResponse> {
+  return emitWithAck<HistoryResponse>("messages:history", payload);
+}
 
 export const chatSocket: Socket = io(SOCKET_URL, {
   autoConnect: false,

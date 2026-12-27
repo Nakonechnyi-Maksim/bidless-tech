@@ -18,6 +18,16 @@ interface TopicStore {
   messagesLoading: boolean;
   messagesError: string | null;
 
+  hasMore: boolean;
+  fetchHistory: (
+    topicId: number,
+    payload?: { beforeId?: number | null; limit?: number },
+  ) => Promise<{
+    messages: Message[];
+    hasMore: boolean;
+    beforeId: number | null;
+  }>;
+
   updateMessage: (
     topicId: number,
     id: number,
@@ -56,7 +66,51 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
   messagesByTopic: {},
   messagesLoading: false,
   messagesError: null,
+  hasMore: true,
+  async fetchHistory(topicId, payload) {
+    set({ messagesError: null });
 
+    try {
+      const res = await emitWithAck<{
+        messages: Message[];
+        hasMore: boolean;
+        beforeId: number | null;
+      }>("messages:history", {
+        topicId,
+        beforeId: payload?.beforeId ?? null,
+        limit: payload?.limit,
+      });
+
+      if (!payload?.beforeId) {
+        // первая страница — заменяем список
+        set({
+          messagesByTopic: {
+            ...get().messagesByTopic,
+            [topicId]: res.messages,
+          },
+          hasMore: res.hasMore,
+        });
+      } else {
+        // догрузка — добавляем старые без дублей
+        const existing = get().messagesByTopic[topicId] ?? [];
+        const ids = new Set(existing.map((m) => m.id));
+        const fresh = res.messages.filter((m) => !ids.has(m.id));
+
+        set({
+          messagesByTopic: {
+            ...get().messagesByTopic,
+            [topicId]: [...fresh, ...existing].sort((a, b) => a.id - b.id),
+          },
+          hasMore: res.hasMore,
+        });
+      }
+
+      return res;
+    } catch (e) {
+      set({ messagesError: (e as Error).message });
+      return { messages: [], hasMore: false, beforeId: null };
+    }
+  },
   upsertTopicMessage(topicId, message) {
     const current = get().messagesByTopic[topicId] ?? [];
 
@@ -223,6 +277,7 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
 
   reset() {
     set({
+      hasMore: true,
       items: [],
       loading: false,
       error: null,
@@ -267,6 +322,8 @@ export const useTopicMessages = (topicId: number) => {
   );
   const messagesLoading = useTopicStore((s) => s.messagesLoading);
   const messagesError = useTopicStore((s) => s.messagesError);
+  const hasMore = useTopicStore((s) => s.hasMore);
+  const fetchHistory = useTopicStore((s) => s.fetchHistory);
   const fetchMessages = useTopicStore((s) => s.fetchMessages);
   const createMessage = useTopicStore((s) => s.createMessage);
   const updateMessage = useTopicStore((s) => s.updateMessage);
@@ -276,7 +333,9 @@ export const useTopicMessages = (topicId: number) => {
     messages,
     messagesLoading,
     messagesError,
+    hasMore,
     fetchMessages,
+    fetchHistory,
     createMessage,
     updateMessage,
     removeMessage,

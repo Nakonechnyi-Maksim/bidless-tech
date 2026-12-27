@@ -55,14 +55,42 @@ export default function TopicModal({
     setLoading(false);
   }, [open, isEdit, initial]);
 
+  const hasChanges = () => {
+    if (isEdit && initial) {
+      return (
+        theme.trim() !== initial.theme.trim() ||
+        content.trim() !== (initial.content ?? "").trim() ||
+        tag !== (initial.tag ?? "Другое")
+      );
+    }
+    return theme.trim() !== "" || content.trim() !== "" || tag !== "Другое";
+  };
+
+  // Закрытие только по явному действию (кнопка/крестик), без клика вне модалки и Escape
+  const handleClose = () => {
+    if (loading) return;
+    onClose();
+  };
+
+  // Клик по оверлею — игнорируем, если есть несохранённые изменения
+  const handleOverlayClick = () => {
+    if (loading) return;
+    if (hasChanges()) return;
+    onClose();
+  };
+
+  // Escape — игнорируем, если есть несохранённые изменения
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      if (loading) return;
+      if (hasChanges()) return;
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, loading, theme, content, tag, initial, isEdit]);
 
   if (!open) return null;
 
@@ -88,13 +116,13 @@ export default function TopicModal({
   };
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>
             {isEdit ? "Редактировать топик" : "Создать топик"}
           </h2>
-          <div className={styles.close} onClick={onClose}>
+          <div className={styles.close} onClick={handleClose}>
             ×
           </div>
         </div>
@@ -131,7 +159,7 @@ export default function TopicModal({
           <Button
             variant="secondary"
             label="Отмена"
-            onClick={loading ? undefined : onClose}
+            onClick={loading ? undefined : handleClose}
             disabled={loading}
           />
           <Button

@@ -6,6 +6,14 @@ export const messageService = {
   listFree: () => messageRepo.findFree(),
   listFromTopics: () => messageRepo.findFromTopics(),
 
+  listFreePaginated: (params: { limit?: number; beforeId?: number }) =>
+    messageRepo.findFreePaginated(params),
+
+  listByTopicPaginated: (
+    topicId: number,
+    params: { limit?: number; beforeId?: number },
+  ) => messageRepo.findByTopicPaginated(topicId, params),
+
   getById: (id: number) => messageRepo.findById(id),
   create: (data: NewMessage) => messageRepo.create(data),
   createForTopic: (topicId: number, data: NewMessage) =>

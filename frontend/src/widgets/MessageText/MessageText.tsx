@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { memo, type ReactElement } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ALL_EMOJIS } from "../EmojiPicker/emojis";
@@ -80,7 +80,7 @@ function linkifyBareDomains(text: string): string {
     .replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeParts[Number(i)]);
 }
 
-export default function MessageText({ text }: MessageTextProps): ReactElement {
+function MessageText({ text }: MessageTextProps): ReactElement {
   const withEmojis = replaceEmojis(text);
   const withLinks = linkifyBareDomains(withEmojis);
 
@@ -110,3 +110,5 @@ export default function MessageText({ text }: MessageTextProps): ReactElement {
     </div>
   );
 }
+
+export default memo(MessageText);
