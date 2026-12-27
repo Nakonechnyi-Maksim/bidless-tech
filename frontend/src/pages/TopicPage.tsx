@@ -11,11 +11,7 @@ import {
   useTopicMessages,
   useTopics,
 } from "../stores/topic.store";
-import {
-  chatSocket,
-  connectChatSocket,
-  requestHistory,
-} from "../socket/socket";
+import { chatSocket, connectChatSocket } from "../socket/socket";
 import type { Message } from "../interfaces/messages.int";
 import type { TopicTag } from "../interfaces/topics.int";
 import styles from "./TopicPage.module.css";
@@ -43,8 +39,6 @@ export default function TopicPage(): ReactElement {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const [hasMore, setHasMore] = useState(true);
 
   useEffect(() => {
     if (!topic) fetchById(topicId);
@@ -222,7 +216,7 @@ export default function TopicPage(): ReactElement {
         onUpdate={handleUpdateMessage}
         onRemove={handleRemoveMessage}
         onLoadHistory={handleLoadHistory}
-        hasMore={hasMore}
+        hasMore
         allowActions
       />
 
