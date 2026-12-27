@@ -208,7 +208,7 @@ export const useTopicStore = create<TopicStore>((set, get) => ({
     set({ error: null });
     try {
       const topic = await topicsApi.create(payload);
-      set({ items: [...get().items, topic] });
+      set({ items: [topic, ...get().items] });
       return topic;
     } catch (e) {
       set({ error: (e as ApiError).message });
