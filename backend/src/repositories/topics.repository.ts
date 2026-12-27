@@ -1,10 +1,10 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { db } from "../db/index";
 import { topics, topicMessages, type Topic, type NewTopic } from "../db/schema";
 
 export const topicRepo = {
   async findAll(): Promise<Topic[]> {
-    return db.select().from(topics).orderBy(topics.id);
+    return db.select().from(topics).orderBy(desc(topics.id));
   },
 
   async findById(id: number): Promise<Topic | undefined> {
