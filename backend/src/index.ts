@@ -9,6 +9,7 @@ import topicRouter from "./routes/topics.route";
 import userRouter from "./routes/users.route";
 import authRouter from "./routes/auth.route";
 import messagesRouter from "./routes/messages.route";
+import moderationRouter from "./routes/moderation.route.js";
 
 import { errorHandler, notFound } from "./middlewares/error";
 import { runMigrations } from "./db/migrate";
@@ -35,6 +36,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.use("/api/moderation", moderationRouter);
 app.use("/api/topics", topicRouter);
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);

@@ -18,7 +18,7 @@ export function messageValidations(
   }
 
   if (content.length > 500) {
-    return { message: "Сообщение слишком длинное (макс. 2000 символов)" };
+    return { message: "Сообщение слишком длинное (макс. 500 символов)" };
   }
 
   return null;

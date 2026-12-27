@@ -14,6 +14,30 @@
   overflow: hidden;
 }
 
+.mainMainChatContainer::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.mainMainChatContainer:hover {
+  scrollbar-width: thin;
+  scrollbar-color: #3dff9a transparent;
+}
+
+.mainMainChatContainer:hover::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mainMainChatContainer:hover::-webkit-scrollbar-thumb {
+  background-color: #3dff9a;
+  border-radius: 2px;
+}
+
+.mainMainChatContainer:hover::-webkit-scrollbar-thumb:hover {
+  background-color: #44b97d;
+}
+
 @media (max-width: 768px) {
   .mainMainChatContainer {
     height: 100dvh;

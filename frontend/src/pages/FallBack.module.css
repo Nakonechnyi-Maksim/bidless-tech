@@ -1,0 +1,158 @@
+.root {
+  --bg: #06110e;
+  --mint: #54eaaa;
+  --light: #e4f4e5;
+  --glow: #5df5b5;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 3vw, 48px);
+  background: var(--bg);
+  color: var(--light);
+  font:
+    clamp(13px, 1.3vw, 18px)/1.55 "Courier New",
+    monospace;
+}
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+.identity {
+  min-width: 0;
+}
+.identity p {
+  margin: 0;
+}
+.brand {
+  color: var(--mint);
+  font-weight: bold;
+}
+.badge {
+  width: clamp(130px, 19vw, 240px);
+  flex: none;
+  color: var(--mint);
+  text-align: center;
+  line-height: 1.15;
+}
+.badge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.badge strong {
+  display: block;
+  font:
+    italic 700 clamp(19px, 3vw, 36px)/1 "Trebuchet MS",
+    sans-serif;
+  letter-spacing: -0.06em;
+}
+.badge small {
+  display: block;
+  border-top: 1px solid var(--mint);
+  margin-top: 7px;
+  padding-top: 5px;
+  font-size: clamp(9px, 1.1vw, 13px);
+  letter-spacing: 0.08em;
+}
+.main {
+  margin-top: clamp(24px, 5vh, 60px);
+  max-width: 76ch;
+  min-width: 0;
+}
+.main p {
+  margin: 0 0 1.4em;
+}
+.main h1 {
+  font: inherit;
+  color: var(--mint);
+  font-weight: bold;
+  margin: 0 0 1.4em;
+}
+.details {
+  margin: 0 0 1.5em;
+}
+.details div {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: 1ch;
+}
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mint {
+  color: var(--mint);
+}
+.footer {
+  margin-top: auto;
+  padding-top: 48px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+.actions button {
+  font: inherit;
+  color: var(--light);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.actions button:hover,
+.actions button:focus-visible {
+  color: var(--mint);
+  text-decoration: underline;
+}
+.actions button:focus-visible {
+  outline: 1px solid var(--mint);
+  outline-offset: 4px;
+}
+.cursor {
+  display: inline-block;
+  width: 0.65em;
+  height: 1em;
+  background: var(--mint);
+  vertical-align: -0.12em;
+  animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .root {
+    padding: max(16px, env(safe-area-inset-top)) 16px
+      max(16px, env(safe-area-inset-bottom));
+  }
+  .header {
+    gap: 10px;
+  }
+  .badge {
+    width: 115px;
+  }
+  .identity p {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .details div {
+    grid-template-columns: 11ch minmax(0, 1fr);
+  }
+}
