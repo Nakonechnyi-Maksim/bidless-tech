@@ -97,7 +97,7 @@ export const topicMessages = pgTable(
 export type Message = typeof messages.$inferSelect;
 export type NewMessage = typeof messages.$inferInsert;
 
-export const reacts = pgTable("messages", {
+export const reacts = pgTable("reacts", {
   id: serial("id").primaryKey(),
 });
 
