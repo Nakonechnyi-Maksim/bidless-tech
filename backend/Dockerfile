@@ -5,6 +5,9 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+
+RUN npx drizzle-kit generate
+
 RUN npm run build
 
 FROM node:22-alpine
