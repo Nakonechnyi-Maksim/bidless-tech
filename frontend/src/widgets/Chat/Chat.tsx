@@ -18,7 +18,7 @@ interface ChatProps {
   messages: Message[];
   loading?: boolean;
   error?: string | null;
-  currentLogin?: string;
+  currentId?: number;
   onSend: (text: string) => Promise<boolean>;
   onUpdate?: (id: number, content: string) => Promise<boolean>;
   onRemove?: (id: number) => Promise<boolean>;
@@ -42,7 +42,7 @@ export default function Chat({
   messages,
   loading,
   error,
-  currentLogin,
+  currentId,
   onSend,
   onUpdate,
   onRemove,
@@ -232,7 +232,7 @@ export default function Chat({
   const messagesList = useMemo(
     () =>
       allMessages.map((m) => {
-        const mine = currentLogin === m.authorLogin;
+        const mine = currentId === m.authorId;
         const isEditing = editingId === m.id;
         const canManage = allowActions && mine;
         return (
@@ -249,7 +249,7 @@ export default function Chat({
       }),
     [
       allMessages,
-      currentLogin,
+      currentId,
       editingId,
       allowActions,
       openMenuFromButton,

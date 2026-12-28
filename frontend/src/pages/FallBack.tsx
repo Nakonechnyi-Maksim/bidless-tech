@@ -1,37 +1,79 @@
-import { useCallback, useEffect, type ReactElement } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, type ReactElement } from "react";
+import {
+  isRouteErrorResponse,
+  useLocation,
+  useNavigate,
+  useRouteError,
+} from "react-router-dom";
 import starSrc from "../assets/star.png";
 import styles from "./FallBack.module.css";
 
 interface FallBackProps {
-  error: string;
+  error?: string;
 }
 
-export default function FallBack({ error }: FallBackProps): ReactElement {
+const ERROR_META: Record<
+  string,
+  { title: string; description: string; status: string }
+> = {
+  "404": {
+    title: "Lost in orbit.",
+    description:
+      "Запрошенная страница не найдена. Вернитесь на главную, чтобы продолжить работу.",
+    status: "404",
+  },
+  "500": {
+    title: "System failure.",
+    description:
+      "Внутренняя ошибка сервера. Попробуйте позже или вернитесь на главную.",
+    status: "500",
+  },
+  "403": {
+    title: "Access denied.",
+    description: "У вас нет доступа к этой странице.",
+    status: "403",
+  },
+  default: {
+    title: "Lost in orbit.",
+    description:
+      "Запрошенная страница не найдена. Вернитесь на главную, чтобы продолжить работу.",
+    status: "404",
+  },
+};
+
+export default function FallBack({
+  error = "404",
+}: FallBackProps): ReactElement {
   const navigate = useNavigate();
-  const { pathname, key } = useLocation();
+  const { pathname } = useLocation();
+  const routeError = useRouteError();
+  const homeRef = useRef<HTMLButtonElement>(null);
+
+  const status = isRouteErrorResponse(routeError)
+    ? String(routeError.status)
+    : error;
+
+  const meta = ERROR_META[status] ?? ERROR_META.default;
+
   const goHome = useCallback(
     () => navigate("/", { replace: true }),
     [navigate],
   );
+
   const goBack = useCallback(() => {
-    // BrowserRouter tracks the index of entries created by the router.
-    if (
-      typeof window.history.state?.idx === "number" &&
-      window.history.state.idx > 0
-    ) {
-      navigate(-1);
-    } else {
-      goHome();
-    }
-  }, [navigate, goHome]);
+    navigate(-1);
+  }, [navigate]);
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "404 — bidless.tech";
+    document.title = `${meta.status} — bidless.tech`;
     return () => {
       document.title = previousTitle;
     };
+  }, [meta.status]);
+
+  useEffect(() => {
+    homeRef.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -44,15 +86,20 @@ export default function FallBack({ error }: FallBackProps): ReactElement {
         event.ctrlKey ||
         event.metaKey ||
         event.shiftKey
-      )
+      ) {
         return;
+      }
+
+      const target = event.target as Element | null;
       if (
-        event.target instanceof Element &&
-        event.target.closest(
+        target &&
+        target.closest(
           'a, button, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="button"]',
         )
-      )
+      ) {
         return;
+      }
+
       if (event.key === "Enter") {
         event.preventDefault();
         goHome();
@@ -61,12 +108,13 @@ export default function FallBack({ error }: FallBackProps): ReactElement {
         goBack();
       }
     };
+
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goHome, goBack, key]);
+  }, [goHome, goBack]);
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-status={meta.status}>
       <header className={styles.header}>
         <div className={styles.identity}>
           <p className={styles.brand}>bidless.tech</p>
@@ -91,35 +139,36 @@ export default function FallBack({ error }: FallBackProps): ReactElement {
           <small>RECOVERY SYSTEM</small>
         </div>
       </header>
+
       <main className={styles.main}>
         <p>
           Initializing recovery interface ...{" "}
           <span className={styles.mint}>OK</span>
         </p>
+
         <dl className={styles.details}>
           <div>
             <dt>HTTP status</dt>
-            <dd className={styles.mint}>{error}</dd>
+            <dd className={styles.mint}>{meta.status}</dd>
           </div>
           <div>
             <dt>Request path</dt>
             <dd>{pathname}</dd>
           </div>
         </dl>
-        <h1>Lost in orbit.</h1>
-        <p>
-          Запрошенная страница не найдена.
-          <br />
-          Вернитесь на главную, чтобы продолжить работу.
-        </p>
+
+        <h1>{meta.title}</h1>
+        <p>{meta.description}</p>
+
         <p className={styles.mint}>
           Awaiting user input{" "}
           <span className={styles.cursor} aria-hidden="true" />
         </p>
       </main>
+
       <footer className={styles.footer}>
         <nav className={styles.actions} aria-label="Восстановление">
-          <button type="button" onClick={goHome}>
+          <button ref={homeRef} type="button" onClick={goHome}>
             [Enter] На главную
           </button>
           <button type="button" onClick={goBack}>

@@ -46,7 +46,7 @@ export default function MainTopic({
       theme: data.theme,
       content: data.content,
       tag: data.tag,
-      authorLogin: current.login,
+      authorId: current.id,
     });
     return Boolean(topic);
   };
@@ -83,7 +83,6 @@ export default function MainTopic({
 
       <div className={styles.wrapperContent}>
         {loading && <div className={styles.info}>Загрузка…</div>}
-        {error && <div className={styles.error}>{error}</div>}
 
         {!loading && !error && filtered.length === 0 && (
           <div className={styles.info}>Топиков нет</div>
@@ -109,7 +108,7 @@ export default function MainTopic({
                   </div>
                 )}
                 <div className={styles.topicMeta}>
-                  Автор: {t.authorLogin} ·{" "}
+                  Автор: {t.author?.login} ·{" "}
                   {new Date(t.createdAt).toLocaleDateString()}
                 </div>
               </div>
@@ -122,6 +121,7 @@ export default function MainTopic({
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSubmit={handleCreate}
+        error={error}
       />
     </div>
   );

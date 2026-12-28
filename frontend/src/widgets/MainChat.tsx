@@ -89,7 +89,7 @@ export default function MainChat(): ReactElement {
       messages={items}
       loading={loading}
       error={error}
-      currentLogin={current?.login}
+      currentId={current?.id}
       onSend={handleSend}
       onUpdate={handleUpdate}
       onRemove={handleRemove}

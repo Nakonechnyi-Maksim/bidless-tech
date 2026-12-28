@@ -15,6 +15,8 @@ interface TopicModalProps {
     content: string;
     tag: TopicTag;
   };
+  /** ошибка из стора/сервера (например, "Тема уже занята") */
+  error?: string | null;
   onClose: () => void;
   onSubmit: (data: {
     theme: string;
@@ -27,6 +29,7 @@ export default function TopicModal({
   open,
   mode = "create",
   initial,
+  error,
   onClose,
   onSubmit,
 }: TopicModalProps): ReactElement | null {
@@ -34,7 +37,6 @@ export default function TopicModal({
   const [content, setContent] = useState("");
   const [tag, setTag] = useState<TopicTag>("Другое");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const isEdit = mode === "edit";
 
@@ -51,7 +53,6 @@ export default function TopicModal({
       setTag("Другое");
     }
 
-    setError(null);
     setLoading(false);
   }, [open, isEdit, initial]);
 
@@ -66,20 +67,17 @@ export default function TopicModal({
     return theme.trim() !== "" || content.trim() !== "" || tag !== "Другое";
   };
 
-  // Закрытие только по явному действию (кнопка/крестик), без клика вне модалки и Escape
   const handleClose = () => {
     if (loading) return;
     onClose();
   };
 
-  // Клик по оверлею — игнорируем, если есть несохранённые изменения
   const handleOverlayClick = () => {
     if (loading) return;
     if (hasChanges()) return;
     onClose();
   };
 
-  // Escape — игнорируем, если есть несохранённые изменения
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -96,22 +94,14 @@ export default function TopicModal({
 
   const handleSubmit = async () => {
     const t = theme.trim();
-    if (!t) {
-      setError("Введите название топика");
-      return;
-    }
+    if (!t) return;
 
     setLoading(true);
-    setError(null);
     const ok = await onSubmit({ theme: t, content: content.trim(), tag });
     setLoading(false);
 
     if (ok) {
       onClose();
-    } else {
-      setError(
-        isEdit ? "Не удалось сохранить топик" : "Не удалось создать топик",
-      );
     }
   };
 

@@ -1,24 +1,9 @@
 import { relations } from "drizzle-orm";
 import { topics, messages, topicMessages, users } from "./schema";
 
-export const topicsRelations = relations(topics, ({ many }) => ({
-  topicMessages: many(topicMessages),
-}));
-
-export const topicMessagesRelations = relations(topicMessages, ({ one }) => ({
-  topic: one(topics, {
-    fields: [topicMessages.topicId],
-    references: [topics.id],
-  }),
-  message: one(messages, {
-    fields: [topicMessages.messageId],
-    references: [messages.id],
-  }),
-}));
-
 export const messagesRelations = relations(messages, ({ one }) => ({
   author: one(users, {
-    fields: [messages.authorLogin],
+    fields: [messages.authorId],
     references: [users.id],
   }),
   topicMessage: one(topicMessages, {
@@ -27,6 +12,15 @@ export const messagesRelations = relations(messages, ({ one }) => ({
   }),
 }));
 
+export const topicsRelations = relations(topics, ({ one, many }) => ({
+  author: one(users, {
+    fields: [topics.authorId],
+    references: [users.id],
+  }),
+  topicMessages: many(topicMessages),
+}));
+
 export const usersRelations = relations(users, ({ many }) => ({
   messages: many(messages),
+  topics: many(topics),
 }));

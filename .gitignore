@@ -5,3 +5,4 @@ node_modules
 # 32x32
 dist
 storage/rustfs/
+drizzle/

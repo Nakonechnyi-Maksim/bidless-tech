@@ -20,6 +20,12 @@ function MessageItem({
   compact = false,
   onMenu,
 }: MessageItemProps): ReactElement {
+  const authorName = mine
+    ? "Вы"
+    : (m.author?.login ?? m.author?.name ?? `#${m.authorId}`);
+
+  const isEdited = Boolean(m.updatedAt);
+
   return (
     <div
       className={`${styles.message} ${
@@ -41,14 +47,27 @@ function MessageItem({
       )}
 
       <div className={styles.messageMeta}>
-        <span className={styles.author}>{mine ? "Вы" : m.authorLogin}</span>
+        <span className={styles.author}>{authorName}</span>
+
         <span className={styles.time}>
           {new Date(m.createdAt).toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
+          })}{" "}
+          {new Date(m.createdAt).toLocaleDateString("ru-RU", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "2-digit",
           })}
+          {isEdited && (
+            <span className={styles.edited} title="Сообщение изменено">
+              {" "}
+              (изменено)
+            </span>
+          )}
         </span>
       </div>
+
       <div className={styles.messageText}>
         <MessageText text={m.content} />
       </div>

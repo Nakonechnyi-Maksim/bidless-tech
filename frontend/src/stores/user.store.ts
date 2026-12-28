@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { usersApi, type CreateUserPayload } from "../api/user.api";
 import { authApi, type LoginPayload } from "../api/auth.api";
+import { chatSocket, connectChatSocket } from "../socket/socket";
 import type { ApiError, User } from "../interfaces/index";
 
 interface UserStore {
@@ -106,6 +107,11 @@ export const useUserStore = create<UserStore>((set, get) => ({
     try {
       const { user } = await authApi.login(payload);
       set({ current: user, authLoading: false });
+
+      // переподключаем сокет с новой кукой
+      chatSocket.disconnect();
+      await connectChatSocket();
+
       return user;
     } catch (e) {
       set({ authError: (e as ApiError).message, authLoading: false });
@@ -117,6 +123,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     try {
       await authApi.logout();
     } finally {
+      chatSocket.disconnect();
       set({ current: null, authError: null });
     }
   },
@@ -126,6 +133,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     try {
       const { user } = await authApi.me();
       set({ current: user, authLoading: false, initialized: true });
+      // сокет подключится при монтировании страниц (MainChat/TopicPage)
     } catch {
       set({ current: null, authLoading: false, initialized: true });
     }
@@ -136,6 +144,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
   },
 
   reset() {
+    chatSocket.disconnect();
     set({
       items: [],
       loading: false,
@@ -151,16 +160,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
 export const useUsers = () => {
   const { items, loading, error, fetchAll, create, update, remove } =
     useUserStore();
-
-  return {
-    items,
-    loading,
-    error,
-    fetchAll,
-    create,
-    update,
-    remove,
-  };
+  return { items, loading, error, fetchAll, create, update, remove };
 };
 
 export const useAuth = () => {
@@ -174,7 +174,6 @@ export const useAuth = () => {
     restoreSession,
     clearError,
   } = useUserStore();
-
   return {
     current,
     authLoading,

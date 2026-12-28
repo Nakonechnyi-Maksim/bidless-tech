@@ -1,4 +1,5 @@
 import type { Users } from "../db/schema";
+import { consts } from "../consts/consts";
 
 interface ValidationError {
   message: string;
@@ -15,16 +16,22 @@ export function authValidations(data: Partial<Users>): ValidationError | null {
     return { message: "Некорректный email" };
   }
 
-  if (data.login.length < 4) {
-    return { message: "Логин должен быть длиннее 3 символов" };
+  if (data.login.length < consts.MIN_LENGTH_LOGIN) {
+    return {
+      message: `Логин должен быть длиннее ${consts.MIN_LENGTH_LOGIN} символов`,
+    };
   }
 
-  if (!data.name || data.name.length < 4) {
-    return { message: "Имя должно быть длиннее 3 символов" };
+  if (!data.name || data.name.length < consts.MIN_LENGTH_NAME) {
+    return {
+      message: `Имя должно быть длиннее  ${consts.MIN_LENGTH_NAME} символов`,
+    };
   }
 
-  if (data.password.length < 8) {
-    return { message: "Пароль должен быть длиннее 8 символов" };
+  if (data.password.length < consts.MIN_LENGTH_PASSWORD) {
+    return {
+      message: `Пароль должен быть длиннее  ${consts.MIN_LENGTH_PASSWORD} символов`,
+    };
   }
 
   return null;

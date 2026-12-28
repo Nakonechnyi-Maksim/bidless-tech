@@ -51,7 +51,7 @@ export function canManageMessage(
   message: Message,
 ): boolean {
   if (user.role === "admin" || user.role === "moderator") return true;
-  return user.login === message.authorLogin;
+  return user.userId === message.authorId;
 }
 
 export function acknowledgeError<T>(ack: Ack<T> | undefined, error: unknown) {

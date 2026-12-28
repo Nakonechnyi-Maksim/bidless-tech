@@ -5,6 +5,7 @@ import Title from "../shared/Title";
 import MessageText from "../widgets/MessageText/MessageText";
 import TopicModal from "../widgets/TopicModal";
 import Chat from "../widgets/Chat/Chat";
+import FallBack from "./FallBack";
 import { useAuth } from "../stores/user.store";
 import {
   useTopicStore,
@@ -23,7 +24,7 @@ export default function TopicPage(): ReactElement {
   const navigate = useNavigate();
 
   const topic = useTopicStore((s) => s.items.find((t) => t.id === topicId));
-  const { fetchById, update, remove } = useTopics();
+  const { fetchById, update, remove, error } = useTopics();
 
   const {
     messages,
@@ -39,17 +40,36 @@ export default function TopicPage(): ReactElement {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (!topic) fetchById(topicId);
+    if (!Number.isInteger(topicId) || topicId <= 0) {
+      setNotFound(true);
+      return;
+    }
+
+    if (topic) return;
+
+    let active = true;
+    fetchById(topicId).then((t) => {
+      if (active && !t) setNotFound(true);
+    });
+    return () => {
+      active = false;
+    };
   }, [topic, topicId, fetchById]);
 
   useEffect(() => {
+    if (!Number.isInteger(topicId) || topicId <= 0) return;
+    if (notFound) return;
     fetchHistory(topicId, { limit: 40 });
-  }, [topicId, fetchHistory]);
+  }, [topicId, fetchHistory, notFound]);
 
-  // Сокет-подписки на сообщения топика
+  // Сокет-подписки (только если топик найден)
   useEffect(() => {
+    if (notFound) return;
+    if (!Number.isInteger(topicId) || topicId <= 0) return;
+
     let active = true;
 
     const onNewMessage = (data: { message: Message }) => {
@@ -103,14 +123,18 @@ export default function TopicPage(): ReactElement {
         chatSocket.emit("topic:leave", topicId);
       }
     };
-  }, [topicId]);
+  }, [topicId, notFound]);
+
+  if (notFound) {
+    return <FallBack error="404" />;
+  }
 
   const canManage =
     !!current &&
     !!topic &&
     (current.role === "admin" ||
       current.role === "moderator" ||
-      current.login === topic.authorLogin);
+      current.id === topic.authorId);
 
   const handleUpdateMessage = async (
     id: number,
@@ -154,7 +178,7 @@ export default function TopicPage(): ReactElement {
     if (!current) return false;
     const msg = await createMessage(topicId, {
       content: text,
-      authorLogin: current.login,
+      authorId: current.id,
     });
     return Boolean(msg);
   };
@@ -180,7 +204,7 @@ export default function TopicPage(): ReactElement {
         </h1>
         {topic && (
           <div className={styles.meta}>
-            {`Автор: ${topic.authorLogin}`} ·{" "}
+            {`Автор: ${topic.author?.login}`} ·{" "}
             {new Date(topic.createdAt).toLocaleDateString()}
             {topic.tag && ` · ${topic.tag}`}
           </div>
@@ -211,7 +235,7 @@ export default function TopicPage(): ReactElement {
         messages={messages}
         loading={messagesLoading}
         error={messagesError}
-        currentLogin={current?.login}
+        currentId={current?.id}
         onSend={handleSendMessage}
         onUpdate={handleUpdateMessage}
         onRemove={handleRemoveMessage}
@@ -234,6 +258,7 @@ export default function TopicPage(): ReactElement {
         }
         onClose={() => setEditOpen(false)}
         onSubmit={handleUpdateTopic}
+        error={error}
       />
 
       {confirmDelete && (

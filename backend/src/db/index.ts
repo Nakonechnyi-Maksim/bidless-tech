@@ -22,7 +22,7 @@ pool.on("error", (err) => {
 });
 
 export const db = drizzle(pool, {
-  schema: { ...schema, ...relations }, // ← вот это нужно
+  schema: { ...schema, ...relations },
 });
 
 export type Db = typeof db;

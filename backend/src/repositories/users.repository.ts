@@ -25,6 +25,15 @@ export const userRepo = {
     return user;
   },
 
+  async findByEmail(email: string): Promise<Users | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return user;
+  },
+
   async create(data: NewUsers): Promise<Users> {
     const [user] = await db.insert(users).values(data).returning();
     return user;

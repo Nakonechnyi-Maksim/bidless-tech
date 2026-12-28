@@ -79,7 +79,7 @@ export function registerMessages(io: Server, socket: Socket) {
 
         const data = {
           content,
-          authorLogin: user.login,
+          authorId: user.userId,
           replyToId: payload.replyToId ?? null,
           attachments: payload.attachments ?? null,
         };

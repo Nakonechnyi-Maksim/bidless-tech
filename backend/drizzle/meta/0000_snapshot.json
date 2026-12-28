@@ -1,5 +1,5 @@
 {
-  "id": "2dbf136d-c428-4e9e-8e41-8143ccc44d28",
+  "id": "6bac8681-40c8-4d89-a365-de381f893a1a",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -26,9 +26,9 @@
           "primaryKey": false,
           "notNull": false
         },
-        "author_login": {
-          "name": "author_login",
-          "type": "varchar(25)",
+        "author_id": {
+          "name": "author_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -43,8 +43,7 @@
           "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": false
         },
         "from_topic": {
           "name": "from_topic",
@@ -75,15 +74,15 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "messages_author_login_users_login_fk": {
-          "name": "messages_author_login_users_login_fk",
+        "messages_author_id_users_id_fk": {
+          "name": "messages_author_id_users_id_fk",
           "tableFrom": "messages",
           "tableTo": "users",
           "columnsFrom": [
-            "author_login"
+            "author_id"
           ],
           "columnsTo": [
-            "login"
+            "id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -192,9 +191,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "author_login": {
-          "name": "author_login",
-          "type": "varchar(25)",
+        "author_id": {
+          "name": "author_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -209,21 +208,20 @@
           "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": false
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "topics_author_login_users_login_fk": {
-          "name": "topics_author_login_users_login_fk",
+        "topics_author_id_users_id_fk": {
+          "name": "topics_author_id_users_id_fk",
           "tableFrom": "topics",
           "tableTo": "users",
           "columnsFrom": [
-            "author_login"
+            "author_id"
           ],
           "columnsTo": [
-            "login"
+            "id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"

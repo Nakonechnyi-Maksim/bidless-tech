@@ -1,8 +1,15 @@
+export interface MessageAuthor {
+  id: number;
+  login: string;
+  name: string;
+}
+
 export interface Message {
   id: number;
   content: string;
   replyToId: number | null;
-  authorLogin: string;
+  authorId: number;
+  author?: MessageAuthor;
   fromTopic: boolean;
   attachments: string | null;
   createdAt: string;

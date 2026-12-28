@@ -49,16 +49,13 @@ export const topics = pgTable("topics", {
   theme: text("theme").notNull().unique(),
   content: text("content").notNull().default(""),
   tag: topicsTag("tag").notNull(),
-  authorLogin: varchar("author_login", { length: 25 })
+  authorId: integer("author_id")
     .notNull()
-    .references(() => users.login, { onDelete: "cascade" }),
+    .references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
 export type Topic = typeof topics.$inferSelect;
@@ -70,16 +67,13 @@ export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   content: text("content").notNull(),
   replyToId: integer("reply_to_id").references((): AnyPgColumn => messages.id),
-  authorLogin: varchar("author_login", { length: 25 })
+  authorId: integer("author_id")
     .notNull()
-    .references(() => users.login, { onDelete: "cascade" }),
+    .references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
   fromTopic: boolean("from_topic").notNull().default(false),
   attachments: text("attachments"),
 });
@@ -102,3 +96,10 @@ export const topicMessages = pgTable(
 
 export type Message = typeof messages.$inferSelect;
 export type NewMessage = typeof messages.$inferInsert;
+
+export const reacts = pgTable("messages", {
+  id: serial("id").primaryKey(),
+});
+
+export type React = typeof reacts.$inferSelect;
+export type NewReact = typeof reacts.$inferInsert;

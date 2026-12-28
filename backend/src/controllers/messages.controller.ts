@@ -44,10 +44,10 @@ export const messageController = {
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const body = req.body as Partial<NewMessage>;
-      if (!body.content || !body.authorLogin) {
+      if (!body.content || !body.authorId) {
         return res
           .status(400)
-          .json({ message: "content и authorLogin обязательны" });
+          .json({ message: "content и authorId обязательны" });
       }
 
       const validationError = messageValidations(body);
@@ -73,10 +73,10 @@ export const messageController = {
       }
 
       const body = req.body as Partial<NewMessage>;
-      if (!body.content || !body.authorLogin) {
+      if (!body.content || !body.authorId) {
         return res
           .status(400)
-          .json({ message: "content и authorLogin обязательны" });
+          .json({ message: "content и authorId обязательны" });
       }
 
       const validationError = messageValidations(body);
@@ -91,7 +91,7 @@ export const messageController = {
 
       const msg = await messageService.createForTopic(topicId, {
         content: body.content.trim(),
-        authorLogin: body.authorLogin,
+        authorId: body.authorId,
       });
       res.status(201).json(msg);
     } catch (e) {

@@ -3,6 +3,7 @@ import { userService } from "../services/users.service";
 import { signToken, type TokenPayload } from "../utils/jwt";
 import { NewUsers } from "../db/schema";
 import { authValidations } from "../validations/auth.validation";
+import { consts } from "../consts/consts";
 
 interface AuthRequest extends Request {
   user?: TokenPayload;
@@ -26,9 +27,14 @@ export const authController = {
         return res.status(400).json({ message: validationError.message });
       }
 
-      const existing = await userService.getByLogin(body.login);
-      if (existing) {
+      const existingLogin = await userService.getByLogin(body.login);
+      if (existingLogin) {
         return res.status(409).json({ message: "Логин уже занят" });
+      }
+
+      const existingEmail = await userService.getByEmail(body.email ?? "");
+      if (existingEmail) {
+        return res.status(409).json({ message: "Email уже занят" });
       }
 
       const user = await userService.create(body as NewUsers);
@@ -64,7 +70,7 @@ export const authController = {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
+        maxAge: consts.MAX_AGE_TOKEN,
         path: "/",
       });
 

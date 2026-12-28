@@ -1,13 +1,10 @@
 .mainProfileContainer {
-  width: 60%;
+  width: 70%;
   display: flex;
-  flex-direction: row;
-  gap: 12px;
+  flex-direction: column;
+  gap: 16px;
   padding: 15px;
   box-sizing: border-box;
-  align-items: stretch;
-  flex-wrap: wrap;
-  justify-content: center;
 }
 
 .header {
@@ -34,11 +31,12 @@
   font-size: 1.6rem;
 }
 
-.card {
+/* Hero-карточка */
+.heroCard {
   display: flex;
-  flex-direction: row;
+  align-items: center;
   gap: 16px;
-  padding: 15px;
+  padding: 18px;
   border: 2px solid var(--border-color);
   border-radius: 10px;
   background-color: #06110e;
@@ -49,19 +47,97 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   border-radius: 50%;
   background-color: #3dff9a;
   color: #06110e;
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   font-weight: 700;
   user-select: none;
 }
 
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.heroName {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #d9f5e8;
+  word-break: break-word;
+}
+
+.heroLogin {
+  color: #7fa89a;
+  font-size: 0.95rem;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.roleBadge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(61, 255, 154, 0.12);
+  color: #3dff9a;
+  text-transform: capitalize;
+}
+
+.achievementBadge {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(127, 168, 154, 0.12);
+  color: #7fa89a;
+}
+
+/* Сетка карточек */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  background-color: #06110e;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #d9f5e8;
+}
+
+.count {
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: rgba(61, 255, 154, 0.12);
+  color: #3dff9a;
+}
+
 .infoBlock {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -83,11 +159,6 @@
   color: #d9f5e8;
   word-break: break-word;
   text-align: right;
-}
-
-.role {
-  color: #3dff9a;
-  text-transform: capitalize;
 }
 
 .form {
@@ -136,11 +207,7 @@
   margin-top: 4px;
 }
 
-.sectionTitle {
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
+/* Список топиков */
 .topicsList {
   display: flex;
   flex-direction: column;
@@ -151,10 +218,20 @@
 .topicRow {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 8px 10px;
   border: 1px solid var(--border-color);
   border-radius: 2px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.topicRow:hover {
+  border-color: #3dff9a;
+  background-color: rgba(61, 255, 154, 0.06);
 }
 
 .topicTheme {
@@ -174,63 +251,42 @@
   padding: 12px 0;
 }
 
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
-}
-
-.topicRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 2px;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.topicRow:hover {
-  border-color: #3dff9a;
-  background-color: rgba(61, 255, 154, 0.06);
-}
-
 /* -------- Мобильные -------- */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .mainProfileContainer {
     width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    flex-wrap: nowrap;
   }
+}
 
-  .header {
-    width: 100%;
-  }
-
-  .card {
-    width: 100%;
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 768px) {
   .mainProfileContainer {
     padding: 12px;
-    gap: 10px;
-  }
-
-  .card {
-    flex-direction: column;
-    align-items: center;
-    padding: 12px;
     gap: 12px;
   }
 
-  .infoBlock {
-    width: 100%;
+  .heroCard {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.4rem;
+  }
+
+  .heroName {
+    font-size: 1.1rem;
+  }
+
+  .card {
+    padding: 12px;
   }
 
   .row {
@@ -250,30 +306,21 @@
   .actions > button {
     width: 100%;
   }
-
-  .footer {
-    justify-content: stretch;
-  }
-
-  .footer > button {
-    width: 100%;
-  }
 }
 
 @media (max-width: 480px) {
   .mainProfileContainer {
     padding: 10px;
-    gap: 8px;
+    gap: 10px;
   }
 
   .title {
     font-size: 1.3rem;
   }
 
-  .avatar {
-    width: 56px;
-    height: 56px;
-    font-size: 1.4rem;
+  .heroCard {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .card {
@@ -282,6 +329,7 @@
 
   .topicRow {
     flex-direction: column;
+    align-items: flex-start;
     gap: 2px;
   }
 }

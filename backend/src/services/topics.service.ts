@@ -13,6 +13,7 @@ export const topicService = {
   update: (id: number, data: Partial<NewTopic>) => topicRepo.update(id, data),
 
   remove: (id: number) => topicRepo.remove(id),
+  findByTheme: (theme: string) => topicRepo.findByTheme(theme),
 
   /** Только массив сообщений топика (для GET /topics/:id/messages) */
   async listMessages(id: number) {
@@ -20,10 +21,4 @@ export const topicService = {
     if (!topic) return null;
     return topic.topicMessages.map((tm) => tm.message);
   },
-
-  addMessage: (topicId: number, messageId: number) =>
-    topicRepo.addMessage(topicId, messageId),
-
-  removeMessage: (topicId: number, messageId: number) =>
-    topicRepo.removeMessage(topicId, messageId),
 };

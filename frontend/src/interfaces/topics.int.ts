@@ -1,9 +1,11 @@
 export type TopicTag = "Кокинг" | "Игрульки" | "Другое" | "ИТ";
+import { type MessageAuthor } from "./messages.int";
 
 export interface Topic {
   id: number;
   theme: string;
-  authorLogin: string;
+  authorId: number;
+  author?: MessageAuthor;
   content: string;
   tag: TopicTag;
   createdAt: string;
@@ -12,12 +14,12 @@ export interface Topic {
 
 export interface CreateTopicPayload {
   theme: string;
-  authorLogin: string;
+  authorId: number;
   content: string;
   tag: TopicTag;
 }
 
 export interface CreateMessagePayload {
   content: string;
-  authorLogin: string;
+  authorId: number;
 }

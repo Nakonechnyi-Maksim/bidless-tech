@@ -1,4 +1,10 @@
 .root {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   --bg: #06110e;
   --mint: #54eaaa;
   --light: #e4f4e5;
@@ -6,8 +12,6 @@
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
   padding: clamp(18px, 3vw, 48px);
   background: var(--bg);
   color: var(--light);

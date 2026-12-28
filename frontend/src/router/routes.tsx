@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import LandingPage from "../pages/LandingPage";
 import LoginPage from "../pages/Login";
 import Register from "../pages/Register";
@@ -9,27 +9,45 @@ import TopicPage from "../pages/TopicPage";
 import ProtectedRoute from "./ProtectedRoute";
 import FallBack from "../pages/FallBack";
 
+const router = createBrowserRouter([
+  // Публичные
+  {
+    path: "/",
+    element: <LandingPage />,
+    errorElement: <FallBack error="500" />,
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
+    errorElement: <FallBack error="500" />,
+  },
+  {
+    path: "/register",
+    element: <Register />,
+    errorElement: <FallBack error="500" />,
+  },
+
+  // Защищённые
+  {
+    element: <ProtectedRoute />,
+    errorElement: <FallBack error="500" />,
+    children: [
+      {
+        element: <MainLayouts />,
+        errorElement: <FallBack error="500" />,
+        children: [
+          { path: "/main", element: <Main /> },
+          { path: "/profile", element: <Profile /> },
+          { path: "/topics/:id", element: <TopicPage /> },
+        ],
+      },
+    ],
+  },
+
+  // 404
+  { path: "*", element: <FallBack error="404" /> },
+]);
+
 export default function AppRouter() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Публичные */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<Register />} />
-
-        {/* Защищённые */}
-        <Route element={<ProtectedRoute />}>
-          <Route element={<MainLayouts />}>
-            <Route path="/main" element={<Main />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/topics/:id" element={<TopicPage />} />
-          </Route>
-        </Route>
-
-        {/* Fallback */}
-        <Route path="*" element={<FallBack error={""} />} />
-      </Routes>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }

@@ -9,6 +9,8 @@ export const userService = {
 
   getByLogin: (login: string) => userRepo.findByLogin(login),
 
+  getByEmail: (email: string) => userRepo.findByEmail(email),
+
   async create(data: NewUsers) {
     const passwordHash = await hashPassword(data.password);
     return userRepo.create({ ...data, password: passwordHash });
