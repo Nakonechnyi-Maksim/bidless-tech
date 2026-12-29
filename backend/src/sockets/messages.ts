@@ -2,7 +2,7 @@ import type { Server, Socket } from "socket.io";
 import { messageRepo } from "../repositories/messages.repository";
 import { topicRepo } from "../repositories/topics.repository";
 import { messageValidations } from "../validations/messages.validation";
-import { createRateLimiter } from "./rateLimit";
+import { createRateLimiter } from "../utils/rateLimit";
 import { FREE_ROOM, topicRoom, getMessageRoom } from "./rooms";
 import {
   canManageMessage,

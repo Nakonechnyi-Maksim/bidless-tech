@@ -52,10 +52,10 @@ export default function MainChat(): ReactElement {
 
     // Подписываемся до подключения, чтобы не пропустить
     // первоначальное событие online:count от сервера.
+    chatSocket.on("online:count", onOnlineCount);
     chatSocket.on("message:new", onNewMessage);
     chatSocket.on("message:updated", onUpdatedMessage);
     chatSocket.on("message:deleted", onDeletedMessage);
-    chatSocket.on("online:count", onOnlineCount);
 
     connectChatSocket()
       .then((socket) => {

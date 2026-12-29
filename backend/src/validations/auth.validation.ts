@@ -1,36 +1,72 @@
 import type { Users } from "../db/schema";
 import { consts } from "../consts/consts";
+import {
+  hasCyrillic,
+  hasHiddenCharacters,
+  hasVisibleText,
+} from "../utils/text";
 
 interface ValidationError {
   message: string;
 }
 
 export function authValidations(data: Partial<Users>): ValidationError | null {
-  if (!data) return { message: "Некорректные данные" };
+  if (!data) {
+    return { message: "Некорректные данные" };
+  }
 
-  if (!data.login || !data.password) {
+  const { login, password, email, name } = data;
+
+  // Обязательные поля
+  if (!login || !password) {
     return { message: "login и password обязательны" };
   }
 
-  if (data.email && !isValidEmail(data.email)) {
+  if (!name || !email) {
+    return { message: "name и email обязательны" };
+  }
+
+  if (hasCyrillic(login) || hasCyrillic(password) || hasCyrillic(email)) {
+    return { message: "Кириллица запрещена" };
+  }
+
+  if (
+    hasHiddenCharacters(login) ||
+    hasHiddenCharacters(password) ||
+    hasHiddenCharacters(email) ||
+    hasHiddenCharacters(name)
+  ) {
+    return { message: "Обнаружены недопустимые символы" };
+  }
+
+  if (
+    !hasVisibleText(login) ||
+    !hasVisibleText(password) ||
+    !hasVisibleText(email) ||
+    !hasVisibleText(name)
+  ) {
+    return { message: "Проверьте введенные данные" };
+  }
+
+  if (!isValidEmail(email)) {
     return { message: "Некорректный email" };
   }
 
-  if (data.login.length < consts.MIN_LENGTH_LOGIN) {
+  if (login.length < consts.MIN_LENGTH_LOGIN) {
     return {
       message: `Логин должен быть длиннее ${consts.MIN_LENGTH_LOGIN} символов`,
     };
   }
 
-  if (!data.name || data.name.length < consts.MIN_LENGTH_NAME) {
+  if (name.length < consts.MIN_LENGTH_NAME) {
     return {
-      message: `Имя должно быть длиннее  ${consts.MIN_LENGTH_NAME} символов`,
+      message: `Имя должно быть длиннее ${consts.MIN_LENGTH_NAME} символов`,
     };
   }
 
-  if (data.password.length < consts.MIN_LENGTH_PASSWORD) {
+  if (password.length < consts.MIN_LENGTH_PASSWORD) {
     return {
-      message: `Пароль должен быть длиннее  ${consts.MIN_LENGTH_PASSWORD} символов`,
+      message: `Пароль должен быть длиннее ${consts.MIN_LENGTH_PASSWORD} символов`,
     };
   }
 
