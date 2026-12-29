@@ -2,26 +2,39 @@ import type { Request, Response, NextFunction } from "express";
 import { createRateLimiter } from "../utils/rateLimit";
 import { consts } from "../consts/consts";
 
-const createLimiter = createRateLimiter({
+const createUserLimiter = createRateLimiter({
   windowMs: consts.POST_LIMIT_CREATE_TOPIC,
   max: consts.MAX_LIMIT_CREATE_TOPIC,
 });
 
-const editLimiter = createRateLimiter({
+const createIpLimiter = createRateLimiter({
   windowMs: consts.POST_LIMIT_CREATE_TOPIC,
   max: consts.MAX_LIMIT_CREATE_TOPIC,
 });
 
-function getKey(req: Request): string {
-  return req.user?.userId ? `user:${req.user.userId}` : `ip:${req.ip}`;
-}
+const editUserLimiter = createRateLimiter({
+  windowMs: consts.POST_LIMIT_EDIT_TOPIC,
+  max: consts.MAX_LIMIT_EDIT_TOPIC,
+});
 
-function rateLimit(limiter: ReturnType<typeof createRateLimiter>) {
+const editIpLimiter = createRateLimiter({
+  windowMs: consts.POST_LIMIT_EDIT_TOPIC,
+  max: consts.MAX_LIMIT_EDIT_TOPIC,
+});
+
+function rateLimit(
+  userLimiter: ReturnType<typeof createRateLimiter>,
+  ipLimiter: ReturnType<typeof createRateLimiter>,
+) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const key = getKey(req);
+    const userKey = `user:${req.user!.userId}`;
+    const ipKey = `ip:${req.ip}`;
 
-    if (!limiter.check(key)) {
-      const retryAfter = Math.ceil(limiter.retryAfter(key) / 1000);
+    const userRetry = userLimiter.retryAfter(userKey);
+    const ipRetry = ipLimiter.retryAfter(ipKey);
+
+    if (userRetry > 0 || ipRetry > 0) {
+      const retryAfter = Math.ceil(Math.max(userRetry, ipRetry) / 1000);
 
       res.setHeader("Retry-After", retryAfter);
 
@@ -31,9 +44,16 @@ function rateLimit(limiter: ReturnType<typeof createRateLimiter>) {
       });
     }
 
+    userLimiter.check(userKey);
+    ipLimiter.check(ipKey);
+
     next();
   };
 }
 
-export const topicCreateRateLimit = rateLimit(createLimiter);
-export const topicEditRateLimit = rateLimit(editLimiter);
+export const topicCreateRateLimit = rateLimit(
+  createUserLimiter,
+  createIpLimiter,
+);
+
+export const topicEditRateLimit = rateLimit(editUserLimiter, editIpLimiter);
